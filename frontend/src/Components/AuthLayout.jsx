@@ -4,7 +4,13 @@ import { Logo } from './ui'
 
 export function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-neutral-50 px-4 py-10 pt-safe pb-safe sm:px-6">
+    <div
+      className="flex min-h-dvh flex-col bg-neutral-50 px-4 sm:px-6"
+      style={{
+        paddingTop: 'calc(3rem + env(safe-area-inset-top))',
+        paddingBottom: 'calc(3rem + env(safe-area-inset-bottom))',
+      }}
+    >
       <div className="mx-auto w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo size={36} /></div>
         <div className="card p-6 sm:p-8">
