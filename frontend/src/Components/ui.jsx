@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { XMarkIcon } from '@heroicons/react/24/outline'
+import { MoonIcon, SunIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { useTheme } from '../lib/theme'
 import { brandColor, initialsOf } from '../lib/subscriptions'
 
 /** Plain page backdrop — kept as a component so callers don't change. */
 export function Background() {
-  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-neutral-50" />
+  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-neutral-50 dark:bg-neutral-950" />
 }
 
-export function Logo({ size = 32, withText = true, to = '/' }) {
+export function Logo({ size = 32, withText = true, to = '/', textClassName = '' }) {
   const mark = (
     <span className="grid shrink-0 place-items-center rounded-lg bg-accent-700" style={{ width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 24 24" className="h-[62%] w-[62%]" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
@@ -17,9 +18,9 @@ export function Logo({ size = 32, withText = true, to = '/' }) {
       </svg>
     </span>
   )
-  const content = (<>{mark}{withText && <span className="text-base font-semibold tracking-tight text-neutral-900">Subscription Manager</span>}</>)
-  if (!to) return <span className="inline-flex items-center gap-2.5">{content}</span>
-  return <Link to={to} className="inline-flex items-center gap-2.5" aria-label="Subscription Manager home">{content}</Link>
+  const content = (<>{mark}{withText && <span className={`whitespace-nowrap text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-50 ${textClassName}`}>Subscription Manager</span>}</>)
+  if (!to) return <span className="inline-flex shrink-0 items-center gap-2.5">{content}</span>
+  return <Link to={to} className="inline-flex shrink-0 items-center gap-2.5" aria-label="Subscription Manager home">{content}</Link>
 }
 
 /** Solid muted initials tile for a subscription / service. */
@@ -36,23 +37,23 @@ export function BrandAvatar({ sub, name, color, size = 40, className = '' }) {
 
 export function Avatar({ name = 'User', size = 36 }) {
   return (
-    <span aria-hidden="true" className="grid shrink-0 select-none place-items-center rounded-full bg-neutral-200 font-semibold text-neutral-700"
+    <span aria-hidden="true" className="grid shrink-0 select-none place-items-center rounded-full bg-neutral-200 dark:bg-neutral-700 font-semibold text-neutral-700 dark:text-neutral-300"
       style={{ width: size, height: size, fontSize: Math.max(12, size * 0.38) }}>
       {initialsOf(name)}
     </span>
   )
 }
 
-export function Badge({ children, classes = 'bg-neutral-100 text-neutral-700 ring-neutral-200' }) {
+export function Badge({ children, classes = 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 ring-neutral-200 dark:ring-neutral-700' }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${classes}`}>{children}</span>
 }
 
 export function StatCard({ label, value, sub }) {
   return (
     <div className="card p-4 sm:p-5">
-      <p className="text-sm text-neutral-600">{label}</p>
-      <p className="money mt-1 truncate text-2xl font-semibold tracking-tight text-neutral-900">{value}</p>
-      {sub && <p className="mt-1 truncate text-sm text-neutral-500">{sub}</p>}
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">{label}</p>
+      <p className="money mt-1 truncate text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">{value}</p>
+      {sub && <p className="mt-1 truncate text-sm text-neutral-500 dark:text-neutral-400">{sub}</p>}
     </div>
   )
 }
@@ -60,9 +61,9 @@ export function StatCard({ label, value, sub }) {
 export function EmptyState({ icon: Icon, title, message, action }) {
   return (
     <div className="card flex flex-col items-center px-6 py-14 text-center">
-      {Icon && <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-neutral-100 text-neutral-600"><Icon className="h-6 w-6" aria-hidden="true" /></span>}
-      <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
-      {message && <p className="mt-2 max-w-sm text-sm text-neutral-600">{message}</p>}
+      {Icon && <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"><Icon className="h-6 w-6" aria-hidden="true" /></span>}
+      <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">{title}</h2>
+      {message && <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-400">{message}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   )
@@ -94,10 +95,10 @@ export function Modal({ open, onClose, title, children, wide = false }) {
   return (
     <div className="fixed inset-0 z-[9000] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="Close dialog" onClick={onClose} className="absolute inset-0 bg-neutral-900/50" />
-      <div className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-white p-5 pb-safe shadow-pop sm:rounded-xl sm:p-6 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}>
+      <div className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-white dark:bg-neutral-900 p-5 pb-safe shadow-pop sm:rounded-xl sm:p-6 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}>
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-600 transition hover:bg-neutral-100">
+          <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-600 dark:text-neutral-400 transition hover:bg-neutral-100 dark:hover:bg-neutral-800">
             <XMarkIcon className="h-5 w-5" />
           </button>
         </div>
@@ -110,7 +111,7 @@ export function Modal({ open, onClose, title, children, wide = false }) {
 export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel = 'Confirm', danger = false, loading = false }) {
   return (
     <Modal open={open} onClose={loading ? undefined : onClose} title={title}>
-      <p className="text-sm leading-relaxed text-neutral-700">{message}</p>
+      <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{message}</p>
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button type="button" onClick={onClose} disabled={loading} className="btn-ghost">Cancel</button>
         <button type="button" onClick={onConfirm} disabled={loading} className={danger ? 'btn-danger' : 'btn-primary'}>
@@ -118,5 +119,23 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
         </button>
       </div>
     </Modal>
+  )
+}
+
+/** Light/dark toggle. Persists choice; initial value follows the system. */
+export function ThemeToggle({ className = '' }) {
+  const { resolved, toggle } = useTheme()
+  const dark = resolved === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={dark}
+      title={dark ? 'Light mode' : 'Dark mode'}
+      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50 ${className}`}
+    >
+      {dark ? <SunIcon className="h-5 w-5" aria-hidden="true" /> : <MoonIcon className="h-5 w-5" aria-hidden="true" />}
+    </button>
   )
 }

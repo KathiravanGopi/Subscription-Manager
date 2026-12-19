@@ -53,7 +53,7 @@ export default function Signup() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent-700 hover:text-accent-700">
+          <Link to="/login" className="font-semibold text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">
             Log in
           </Link>
         </>
@@ -94,7 +94,7 @@ export default function Signup() {
         </div>
         <div>
           <label htmlFor="phone" className="label">
-            Phone number <span className="font-normal text-neutral-500">(optional)</span>
+            Phone number <span className="font-normal text-neutral-500 dark:text-neutral-400">(optional)</span>
           </label>
           <input
             id="phone"
@@ -113,7 +113,7 @@ export default function Signup() {
           {errors.phone ? (
             <p className="field-error">{errors.phone.message}</p>
           ) : (
-            <p className="mt-1.5 text-xs text-neutral-500">You can log in with this too.</p>
+            <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">You can log in with this too.</p>
           )}
         </div>
         <PasswordField
@@ -139,7 +139,7 @@ export default function Signup() {
           })}
         />
         <div>
-          <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-sm text-neutral-600">
+          <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-sm text-neutral-600 dark:text-neutral-400">
             <input
               id="terms"
               type="checkbox"
@@ -148,7 +148,7 @@ export default function Signup() {
             />
             <span>
               I accept the{' '}
-              <Link to="/terms" target="_blank" className="font-medium text-accent-700 hover:text-accent-700">
+              <Link to="/terms" target="_blank" className="font-medium text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">
                 Terms and Conditions
               </Link>
             </span>

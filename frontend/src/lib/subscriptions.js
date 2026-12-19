@@ -32,10 +32,10 @@ export const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly']
 export const STATUSES = ['active', 'trial', 'paused', 'cancelled']
 
 export const STATUS_META = {
-  active: { label: 'Active', classes: 'bg-accent-50 text-accent-800 ring-accent-200' },
-  trial: { label: 'Trial', classes: 'bg-neutral-100 text-neutral-700 ring-neutral-200' },
-  paused: { label: 'Paused', classes: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  cancelled: { label: 'Cancelled', classes: 'bg-red-50 text-red-700 ring-red-200' },
+  active: { label: 'Active', classes: 'bg-accent-50 text-accent-800 ring-accent-200 dark:bg-accent-800/40 dark:text-accent-200 dark:ring-accent-800' },
+  trial: { label: 'Trial', classes: 'bg-neutral-100 text-neutral-700 ring-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700' },
+  paused: { label: 'Paused', classes: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-900' },
+  cancelled: { label: 'Cancelled', classes: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-900' },
 }
 
 /** Effective status, deriving from legacy isActive / isTrial when needed. */

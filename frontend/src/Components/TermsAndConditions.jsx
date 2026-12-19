@@ -12,11 +12,11 @@ const TermsAndConditions = () => {
             <div className="relative mx-auto max-w-4xl px-4 py-10 pt-safe pb-safe sm:px-6 sm:py-14">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-accent-50 mb-4">
-                        <DocumentTextIcon className="w-8 h-8 text-accent-700" />
+                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-accent-50 dark:bg-accent-800/40 mb-4">
+                        <DocumentTextIcon className="w-8 h-8 text-accent-700 dark:text-accent-300" />
                     </div>
-                    <h1 className="text-4xl font-bold text-neutral-900 mb-2">Terms and Conditions</h1>
-                    <p className="text-neutral-600">Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <h1 className="text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-2">Terms and Conditions</h1>
+                    <p className="text-neutral-600 dark:text-neutral-400">Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                 </div>
 
                 {/* Content */}
@@ -24,11 +24,11 @@ const TermsAndConditions = () => {
                     
                     {/* Introduction */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                            <UserGroupIcon className="w-6 h-6 text-accent-700" />
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
+                            <UserGroupIcon className="w-6 h-6 text-accent-700 dark:text-accent-300" />
                             1. Introduction
                         </h2>
-                        <p className="text-neutral-700 leading-relaxed">
+                        <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
                             Welcome to Subscription Manager! By accessing or using our service, you agree to be bound by these Terms and Conditions. 
                             Our platform is designed to help you track, manage, and optimize your subscription services in one centralized location. 
                             Please read these terms carefully before using our services.
@@ -37,25 +37,25 @@ const TermsAndConditions = () => {
 
                     {/* Account Registration */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                            <ShieldCheckIcon className="w-6 h-6 text-accent-700" />
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
+                            <ShieldCheckIcon className="w-6 h-6 text-accent-700 dark:text-accent-300" />
                             2. Account Registration and Security
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Account Creation:</strong> You must provide accurate, complete, and current information during registration. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Account Creation:</strong> You must provide accurate, complete, and current information during registration. 
                                 Each account must have a unique email address and username.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Password Security:</strong> You are responsible for maintaining the confidentiality of your password. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Password Security:</strong> You are responsible for maintaining the confidentiality of your password. 
                                 We use bcrypt encryption to secure your password. You agree to notify us immediately of any unauthorized access to your account.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Account Changes:</strong> Changing your password or email address requires
+                                <strong className="text-neutral-900 dark:text-neutral-50">Account Changes:</strong> Changing your password or email address requires
                                 confirming your current password to ensure the security of your account.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Account Responsibility:</strong> You are solely responsible for all activities that occur under your account. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Account Responsibility:</strong> You are solely responsible for all activities that occur under your account. 
                                 We are not liable for any loss or damage arising from unauthorized use of your account.
                             </p>
                         </div>
@@ -63,25 +63,25 @@ const TermsAndConditions = () => {
 
                     {/* Subscription Management */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
                             <CreditCardIcon className="w-6 h-6 text-purple-400" />
                             3. Subscription Management Services
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Service Purpose:</strong> Our service allows you to track your third-party subscriptions by storing information 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Service Purpose:</strong> Our service allows you to track your third-party subscriptions by storing information 
                                 such as subscription name, category, price, billing cycle, next billing date, and notes. We do not process any payments or have access to your financial accounts.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Accuracy:</strong> You are responsible for the accuracy of the subscription information you enter. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Accuracy:</strong> You are responsible for the accuracy of the subscription information you enter. 
                                 We provide the tools to manage your subscriptions, but we do not verify or validate the information you provide.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">User Data Isolation:</strong> Each user's subscription data is completely isolated and protected. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">User Data Isolation:</strong> Each user's subscription data is completely isolated and protected. 
                                 You can only view, edit, or delete subscriptions associated with your own account. We enforce strict user authentication on all operations.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">No Financial Liability:</strong> We are not responsible for any charges, renewals, or cancellations 
+                                <strong className="text-neutral-900 dark:text-neutral-50">No Financial Liability:</strong> We are not responsible for any charges, renewals, or cancellations 
                                 of your actual third-party subscriptions. Our service is for tracking purposes only.
                             </p>
                         </div>
@@ -89,25 +89,25 @@ const TermsAndConditions = () => {
 
                     {/* Privacy and Data Protection */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                            <LockClosedIcon className="w-6 h-6 text-red-600" />
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
+                            <LockClosedIcon className="w-6 h-6 text-red-600 dark:text-red-400" />
                             4. Privacy and Data Protection
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Collection:</strong> We collect only essential information including your name, email, 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Collection:</strong> We collect only essential information including your name, email, 
                                 and subscription details that you voluntarily provide.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Storage:</strong> All data is stored securely in MongoDB with proper encryption and access controls. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Storage:</strong> All data is stored securely in MongoDB with proper encryption and access controls. 
                                 Your passwords are hashed using bcrypt, and we use JWT tokens with HTTP-only cookies for session management.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Usage:</strong> We use your email address solely for account authentication, password recovery, 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Usage:</strong> We use your email address solely for account authentication, password recovery, 
                                 and account verification purposes. We will never sell or share your personal information with third parties.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Retention:</strong> Your data remains in our system until you choose to delete your account. 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Retention:</strong> Your data remains in our system until you choose to delete your account. 
                                 Upon account deletion, all your subscription data is permanently removed from our servers.
                             </p>
                         </div>
@@ -115,21 +115,21 @@ const TermsAndConditions = () => {
 
                     {/* Email Communications */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                            <EnvelopeIcon className="w-6 h-6 text-amber-700" />
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
+                            <EnvelopeIcon className="w-6 h-6 text-amber-700 dark:text-amber-300" />
                             5. Email Communications
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Password Reset Emails:</strong> If you forget your password, we can email you a
+                                <strong className="text-neutral-900 dark:text-neutral-50">Password Reset Emails:</strong> If you forget your password, we can email you a
                                 secure, time-limited link to set a new one.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Service Emails:</strong> By using our service, you consent to receive transactional emails 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Service Emails:</strong> By using our service, you consent to receive transactional emails 
                                 related to your account security and important service updates.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Email Delivery:</strong> We use secure email delivery services, but we cannot guarantee 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Email Delivery:</strong> We use secure email delivery services, but we cannot guarantee 
                                 email delivery due to factors beyond our control (spam filters, email server issues, etc.).
                             </p>
                         </div>
@@ -137,11 +137,11 @@ const TermsAndConditions = () => {
 
                     {/* User Responsibilities */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
                             <BellAlertIcon className="w-6 h-6 text-orange-400" />
                             6. User Responsibilities and Prohibited Conduct
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">You agree not to:</p>
                             <ul className="list-disc list-inside space-y-2 ml-4">
                                 <li>Use the service for any unlawful purpose or in violation of these terms</li>
@@ -158,21 +158,21 @@ const TermsAndConditions = () => {
 
                     {/* Account Deletion */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                            <TrashIcon className="w-6 h-6 text-neutral-600" />
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4 flex items-center gap-2">
+                            <TrashIcon className="w-6 h-6 text-neutral-600 dark:text-neutral-400" />
                             7. Account Deletion and Data Removal
                         </h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Right to Delete:</strong> You have the right to delete your account at any time 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Right to Delete:</strong> You have the right to delete your account at any time 
                                 through the Settings page, after confirming the deletion.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Removal:</strong> Upon account deletion, all your personal data and subscription 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Removal:</strong> Upon account deletion, all your personal data and subscription 
                                 information will be permanently removed from our database. This action is irreversible.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Backup Retention:</strong> Some anonymized data may remain in our backup systems 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Backup Retention:</strong> Some anonymized data may remain in our backup systems 
                                 for up to 30 days after deletion for disaster recovery purposes only.
                             </p>
                         </div>
@@ -180,8 +180,8 @@ const TermsAndConditions = () => {
 
                     {/* Intellectual Property */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">8. Intellectual Property</h2>
-                        <p className="text-neutral-700 leading-relaxed">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">8. Intellectual Property</h2>
+                        <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
                             All content, features, and functionality of Subscription Manager, including but not limited to text, graphics, logos, 
                             icons, and software, are the property of Subscription Manager and are protected by copyright, trademark, and other intellectual property laws. 
                             You may not reproduce, distribute, or create derivative works without explicit written permission.
@@ -190,22 +190,22 @@ const TermsAndConditions = () => {
 
                     {/* Disclaimer and Limitation of Liability */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">9. Disclaimer and Limitation of Liability</h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">9. Disclaimer and Limitation of Liability</h2>
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Service "As Is":</strong> The service is provided on an "as is" and "as available" basis 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Service "As Is":</strong> The service is provided on an "as is" and "as available" basis 
                                 without warranties of any kind, either express or implied.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">No Liability for Third-Party Services:</strong> We are not responsible for any issues, 
+                                <strong className="text-neutral-900 dark:text-neutral-50">No Liability for Third-Party Services:</strong> We are not responsible for any issues, 
                                 charges, or problems with your actual third-party subscriptions. Our service is for tracking only.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Limited Liability:</strong> To the maximum extent permitted by law, we shall not be liable 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Limited Liability:</strong> To the maximum extent permitted by law, we shall not be liable 
                                 for any indirect, incidental, special, consequential, or punitive damages resulting from your use or inability to use the service.
                             </p>
                             <p className="leading-relaxed">
-                                <strong className="text-neutral-900">Data Loss:</strong> While we implement reasonable security measures, we are not liable 
+                                <strong className="text-neutral-900 dark:text-neutral-50">Data Loss:</strong> While we implement reasonable security measures, we are not liable 
                                 for any data loss. We recommend keeping your own backup records of important subscription information.
                             </p>
                         </div>
@@ -213,8 +213,8 @@ const TermsAndConditions = () => {
 
                     {/* Service Modifications */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">10. Service Modifications and Termination</h2>
-                        <div className="space-y-3 text-neutral-700">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">10. Service Modifications and Termination</h2>
+                        <div className="space-y-3 text-neutral-700 dark:text-neutral-300">
                             <p className="leading-relaxed">
                                 We reserve the right to modify, suspend, or discontinue any part of the service at any time with or without notice. 
                                 We may also terminate or suspend your account for violation of these terms without prior notice.
@@ -224,8 +224,8 @@ const TermsAndConditions = () => {
 
                     {/* Changes to Terms */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">11. Changes to Terms</h2>
-                        <p className="text-neutral-700 leading-relaxed">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">11. Changes to Terms</h2>
+                        <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
                             We may update these Terms and Conditions from time to time. We will notify users of any material changes by updating 
                             the "Last updated" date at the top of this page. Your continued use of the service after such changes constitutes 
                             acceptance of the updated terms.
@@ -234,8 +234,8 @@ const TermsAndConditions = () => {
 
                     {/* Governing Law */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">12. Governing Law</h2>
-                        <p className="text-neutral-700 leading-relaxed">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">12. Governing Law</h2>
+                        <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
                             These Terms and Conditions shall be governed by and construed in accordance with applicable laws. 
                             Any disputes arising from these terms shall be resolved through appropriate legal channels.
                         </p>
@@ -243,27 +243,27 @@ const TermsAndConditions = () => {
 
                     {/* Contact Information */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-neutral-900 mb-4">13. Contact Information</h2>
-                        <div className="rounded-lg bg-accent-50 p-6 border border-accent-200">
-                            <p className="text-neutral-700 leading-relaxed mb-3">
+                        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">13. Contact Information</h2>
+                        <div className="rounded-lg bg-accent-50 dark:bg-accent-800/40 p-6 border border-accent-200 dark:border-accent-800">
+                            <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed mb-3">
                                 If you have any questions about these Terms and Conditions, please contact us:
                             </p>
-                            <div className="space-y-2 text-neutral-700">
+                            <div className="space-y-2 text-neutral-700 dark:text-neutral-300">
                                 <p className="flex items-center gap-2">
-                                    <EnvelopeIcon className="w-5 h-5 text-accent-700" />
-                                    <strong>Email:</strong> <a href="mailto:kathiravangopi12@gmail.com" className="text-accent-700 hover:text-accent-700">kathiravangopi12@gmail.com</a>
+                                    <EnvelopeIcon className="w-5 h-5 text-accent-700 dark:text-accent-300" />
+                                    <strong>Email:</strong> <a href="mailto:kathiravangopi12@gmail.com" className="text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">kathiravangopi12@gmail.com</a>
                                 </p>
                                 <p className="flex items-center gap-2">
-                                    <DocumentTextIcon className="w-5 h-5 text-accent-700" />
-                                    <strong>GitHub:</strong> <a href="https://github.com/KathiravanGopi" target="_blank" rel="noopener noreferrer" className="text-accent-700 hover:text-accent-700">@KathiravanGopi</a>
+                                    <DocumentTextIcon className="w-5 h-5 text-accent-700 dark:text-accent-300" />
+                                    <strong>GitHub:</strong> <a href="https://github.com/KathiravanGopi" target="_blank" rel="noopener noreferrer" className="text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">@KathiravanGopi</a>
                                 </p>
                             </div>
                         </div>
                     </section>
 
                     {/* Acceptance */}
-                    <section className="rounded-lg bg-accent-50 p-6 border border-accent-200">
-                        <p className="text-neutral-700 leading-relaxed text-center font-medium">
+                    <section className="rounded-lg bg-accent-50 dark:bg-accent-800/40 p-6 border border-accent-200 dark:border-accent-800">
+                        <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed text-center font-medium">
                             By using Subscription Manager, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
                         </p>
                     </section>
@@ -275,7 +275,7 @@ const TermsAndConditions = () => {
                     {isAuthenticated ? (
                         <Link 
                             to="/settings" 
-                            className="inline-flex items-center gap-2 text-accent-700 hover:text-accent-700 font-medium transition-colors"
+                            className="inline-flex items-center gap-2 text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300 font-medium transition-colors"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />

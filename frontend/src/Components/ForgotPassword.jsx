@@ -29,7 +29,7 @@ export default function ForgotPassword() {
       footer={
         <>
           Remembered it?{' '}
-          <Link to="/login" className="font-semibold text-accent-700 hover:text-accent-700">
+          <Link to="/login" className="font-semibold text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">
             Back to log in
           </Link>
         </>
@@ -37,10 +37,10 @@ export default function ForgotPassword() {
     >
       {sent ? (
         <div className="text-center" role="status">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-accent-50 text-accent-700">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-accent-50 dark:bg-accent-800/40 text-accent-700 dark:text-accent-300">
             <CheckCircleIcon className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-700">
+          <p className="mt-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
             If an account exists for that email, a password reset link is on its way.
             Check your inbox (and spam folder) — the link expires soon, so use it promptly.
           </p>

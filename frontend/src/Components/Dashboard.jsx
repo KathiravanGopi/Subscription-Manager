@@ -54,14 +54,14 @@ function renewalBadge(sub) {
   if (overdueDays > 0) {
     return {
       text: overdueDays === 1 ? 'Overdue by 1 day' : `Overdue by ${overdueDays} days`,
-      classes: 'bg-red-50 text-red-700 ring-red-200',
+      classes: 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 ring-red-200 dark:ring-red-900',
     }
   }
   const days = daysUntil(date)
-  if (days === 0) return { text: 'Renews today', classes: 'bg-red-50 text-red-700 ring-red-200' }
-  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-50 text-amber-800 ring-amber-200' }
-  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-50 text-amber-800 ring-amber-200' }
-  return { text: `Renews in ${days} days`, classes: 'bg-neutral-100 text-neutral-700 ring-neutral-200' }
+  if (days === 0) return { text: 'Renews today', classes: 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 ring-red-200 dark:ring-red-900' }
+  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
+  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
+  return { text: `Renews in ${days} days`, classes: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 ring-neutral-200 dark:ring-neutral-700' }
 }
 
 function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
@@ -76,21 +76,21 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
       <div className="flex items-start gap-3">
         <BrandAvatar sub={sub} size={40} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-neutral-900">{sub.name}</h3>
-          <p className="truncate text-sm text-neutral-600">{sub.category}</p>
+          <h3 className="truncate font-semibold text-neutral-900 dark:text-neutral-50">{sub.name}</h3>
+          <p className="truncate text-sm text-neutral-600 dark:text-neutral-400">{sub.category}</p>
         </div>
         <Badge classes={meta.classes}>{meta.label}</Badge>
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-3">
-        <p className="money text-base font-semibold text-neutral-900">
+        <p className="money text-base font-semibold text-neutral-900 dark:text-neutral-50">
           {formatMoney(sub.price, sub.currency)}
-          <span className="text-sm font-normal text-neutral-500">
+          <span className="text-sm font-normal text-neutral-500 dark:text-neutral-400">
             /{String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}
           </span>
         </p>
         {sub.billingCycle !== 'Monthly' && (
-          <p className="text-right text-xs text-neutral-500">
+          <p className="text-right text-xs text-neutral-500 dark:text-neutral-400">
             ≈ {formatMoney(monthlyEquivalent(sub), sub.currency)}/month
           </p>
         )}
@@ -99,13 +99,13 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
         {renewalDate && (
-          <span className="inline-flex items-center gap-1 text-neutral-600">
+          <span className="inline-flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
             <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden="true" />
             {formatDate(renewalDate)}
           </span>
         )}
         {trialDays !== null && trialDays !== undefined && (
-          <Badge classes="bg-neutral-100 text-neutral-700 ring-neutral-200">
+          <Badge classes="bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 ring-neutral-200 dark:ring-neutral-700">
             {trialDays < 0
               ? 'Trial ended'
               : trialDays === 0
@@ -113,10 +113,10 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
                 : `Trial ends in ${trialDays}d`}
           </Badge>
         )}
-        {sub.paymentMethod && <span className="text-neutral-500">{sub.paymentMethod}</span>}
+        {sub.paymentMethod && <span className="text-neutral-500 dark:text-neutral-400">{sub.paymentMethod}</span>}
       </div>
 
-      {sub.notes && <p className="mt-3 line-clamp-2 text-sm text-neutral-500">{sub.notes}</p>}
+      {sub.notes && <p className="mt-3 line-clamp-2 text-sm text-neutral-500 dark:text-neutral-400">{sub.notes}</p>}
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => onEdit(sub)} className="btn-ghost min-h-[36px] px-3 py-1.5 text-sm">
@@ -157,7 +157,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
           type="button"
           disabled={busy}
           onClick={() => onDelete(sub)}
-          className="btn-ghost min-h-[36px] border-0 px-2.5 py-1.5 text-sm text-red-700 hover:bg-red-50"
+          className="btn-ghost min-h-[36px] border-0 px-2.5 py-1.5 text-sm text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950"
           aria-label={`Delete ${sub.name}`}
           title="Delete"
         >
@@ -320,10 +320,10 @@ export default function Dashboard() {
     <div className="">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
             {greeting}, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
             {subs.length === 0
               ? 'Add your first subscription to see your spending at a glance.'
               : `You are tracking ${subs.length} subscription${subs.length === 1 ? '' : 's'}.`}
@@ -382,23 +382,23 @@ export default function Dashboard() {
         <>
           <section className="card mt-8" aria-label="Spending summary">
             <div className="px-5 py-5 sm:px-6">
-              <p className="text-sm text-neutral-600">Monthly spend</p>
-              <p className="money mt-1 text-4xl font-semibold tracking-tight text-neutral-900">{formatMoney(Math.round(stats.monthly), stats.currency)}</p>
-              <p className="money mt-1 text-sm text-neutral-500">{formatMoney(Math.round(stats.yearly), stats.currency)} a year if nothing changes</p>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">Monthly spend</p>
+              <p className="money mt-1 text-4xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">{formatMoney(Math.round(stats.monthly), stats.currency)}</p>
+              <p className="money mt-1 text-sm text-neutral-500 dark:text-neutral-400">{formatMoney(Math.round(stats.yearly), stats.currency)} a year if nothing changes</p>
             </div>
-            <dl className="grid grid-cols-3 divide-x divide-neutral-200 border-t border-neutral-200">
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Active</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.activeCount}</dd></div>
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Tracked</dt><dd className="money mt-0.5 text-lg font-semibold">{subs.length}</dd></div>
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Due in 7 days</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.dueSoon.length}</dd></div>
+            <dl className="grid grid-cols-3 divide-x divide-neutral-200 dark:divide-neutral-800 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Active</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.activeCount}</dd></div>
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Tracked</dt><dd className="money mt-0.5 text-lg font-semibold">{subs.length}</dd></div>
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Due in 7 days</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.dueSoon.length}</dd></div>
             </dl>
           </section>
 
           {upcoming.length > 0 && (
             <section className="mt-8" aria-labelledby="upcoming-heading">
-              <h2 id="upcoming-heading" className="text-base font-semibold text-neutral-900">
+              <h2 id="upcoming-heading" className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
                 Upcoming renewals
               </h2>
-              <div className="card mt-3 divide-y divide-neutral-100">
+              <div className="card mt-3 divide-y divide-neutral-100 dark:divide-neutral-800">
                 {upcoming.map(({ sub, date, overdueDays }) => {
                   const badge = renewalBadge(sub)
                   return (
@@ -406,17 +406,17 @@ export default function Dashboard() {
                       key={sub.id}
                       type="button"
                       onClick={() => setEditing(sub)}
-                      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-neutral-50 sm:px-5"
+                      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-neutral-50 dark:hover:bg-neutral-800 sm:px-5"
                     >
                       <div className="flex items-center gap-3">
                         <BrandAvatar sub={sub} size={38} />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-neutral-900">{sub.name}</p>
-                          <p className="text-xs text-neutral-600">{formatDate(date)}</p>
+                          <p className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">{sub.name}</p>
+                          <p className="text-xs text-neutral-600 dark:text-neutral-400">{formatDate(date)}</p>
                         </div>
                       </div>
                       <div className="ml-auto flex shrink-0 items-center gap-3">
-                        <p className="money text-sm font-semibold text-neutral-900">{formatMoney(sub.price, sub.currency)}</p>
+                        <p className="money text-sm font-semibold text-neutral-900 dark:text-neutral-50">{formatMoney(sub.price, sub.currency)}</p>
                         {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
                       </div>
                     </button>
@@ -428,28 +428,27 @@ export default function Dashboard() {
 
           {categoryBreakdown.length > 0 && (
             <section className="card mt-6 p-5 sm:p-6" aria-labelledby="breakdown-heading">
-              <h2 id="breakdown-heading" className="font-semibold text-neutral-900">
+              <h2 id="breakdown-heading" className="font-semibold text-neutral-900 dark:text-neutral-50">
                 Spending by category
-                <span className="ml-2 text-sm font-normal text-neutral-500">per month</span>
+                <span className="ml-2 text-sm font-normal text-neutral-500 dark:text-neutral-400">per month</span>
               </h2>
               <div className="mt-4 space-y-3.5">
                 {categoryBreakdown.map(({ name, amount }) => (
                   <div key={name}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="truncate text-neutral-700">{name}</span>
-                      <span className="font-medium text-neutral-900">
+                      <span className="truncate text-neutral-700 dark:text-neutral-300">{name}</span>
+                      <span className="font-medium text-neutral-900 dark:text-neutral-50">
                         {formatMoney(Math.round(amount), stats.currency)}
-                        <span className="ml-1.5 text-xs text-neutral-500">
+                        <span className="ml-1.5 text-xs text-neutral-500 dark:text-neutral-400">
                           {stats.monthly ? Math.round((amount / stats.monthly) * 100) : 0}%
                         </span>
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full bg-accent-700 transition-all dark:bg-accent-500"
                         style={{
                           width: `${stats.monthly ? Math.max(3, (amount / stats.monthly) * 100) : 0}%`,
-                          background: '#0e6b4a',
                         }}
                       />
                     </div>
@@ -460,9 +459,9 @@ export default function Dashboard() {
           )}
 
           <section className="mt-10" aria-labelledby="all-heading">
-            <h2 id="all-heading" className="text-base font-semibold text-neutral-900">
+            <h2 id="all-heading" className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
               All subscriptions
-              <span className="ml-2 text-sm font-normal text-neutral-500">
+              <span className="ml-2 text-sm font-normal text-neutral-500 dark:text-neutral-400">
                 Showing {visible.length} of {subs.length}
               </span>
             </h2>
@@ -470,7 +469,7 @@ export default function Dashboard() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
               <div className="relative">
                 <MagnifyingGlassIcon
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
                   aria-hidden="true"
                 />
                 <input
@@ -535,7 +534,7 @@ export default function Dashboard() {
                 />
               </div>
             ) : (
-              <div className="card mt-6 divide-y divide-neutral-100">
+              <div className="card mt-6 divide-y divide-neutral-100 dark:divide-neutral-800">
                 {visible.map((sub) => (
                   <SubscriptionCard
                     key={sub.id}

@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <Provider store={store}>
       <RouterProvider router={router} />
       <ToastContainer
-        position="top-center"
+        position="bottom-right"
         autoClose={3000}
         hideProgressBar
         newestOnTop
@@ -21,14 +21,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme="dark"
         style={{ zIndex: 99999 }}
-        toastStyle={{
-          background: '#171717',
-          color: '#fafafa',
-          border: '1px solid #262626',
-          borderRadius: '8px',
-        }}
       />
     </Provider>
   </React.StrictMode>,

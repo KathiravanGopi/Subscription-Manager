@@ -21,27 +21,28 @@ import { fetchSubs, selectSubs } from '../redux/subsSlice'
 import { downloadCsv } from '../lib/subscriptions'
 import { PasswordField } from './AuthLayout'
 import { Avatar, Modal, Spinner } from './ui'
+import { useTheme } from '../lib/theme'
 
 function SettingRow({ icon: Icon, title, text, action, danger = false }) {
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
         danger
-          ? 'border-red-200 bg-red-50'
-          : 'border-neutral-200 bg-neutral-50'
+          ? 'border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950'
+          : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950'
       }`}
     >
       <div className="flex min-w-0 items-center gap-3">
         <span
           className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-            danger ? 'bg-red-50 text-red-700' : 'bg-accent-50 text-accent-700'
+            danger ? 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300' : 'bg-accent-50 dark:bg-accent-800/40 text-accent-700 dark:text-accent-300'
           }`}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className={`font-medium ${danger ? 'text-red-700' : 'text-neutral-900'}`}>{title}</h3>
-          <p className="text-sm text-neutral-600">{text}</p>
+          <h3 className={`font-medium ${danger ? 'text-red-700 dark:text-red-300' : 'text-neutral-900 dark:text-neutral-50'}`}>{title}</h3>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">{text}</p>
         </div>
       </div>
       {action}
@@ -55,6 +56,7 @@ export default function Settings() {
   const user = useSelector(selectAuthUser)
   const loading = useSelector(selectAuthLoading)
   const subs = useSelector(selectSubs)
+  const { preference, setPreference } = useTheme()
 
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [emailOpen, setEmailOpen] = useState(false)
@@ -153,20 +155,20 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-3xl ">
-      <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">Settings</h1>
-      <p className="mt-1 text-sm text-neutral-600">Your account, your data, your control.</p>
+      <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">Settings</h1>
+      <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Your account, your data, your control.</p>
 
       <section className="card mt-6 p-5 sm:p-6" aria-labelledby="profile-heading">
-        <h2 id="profile-heading" className="font-semibold text-neutral-900">Profile</h2>
+        <h2 id="profile-heading" className="font-semibold text-neutral-900 dark:text-neutral-50">Profile</h2>
         <div className="mt-4 flex items-center gap-4">
           <Avatar name={username} size={56} />
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold text-neutral-900">{username}</p>
-            <p className="truncate text-sm text-neutral-600">{user?.email || '—'}</p>
+            <p className="truncate text-lg font-semibold text-neutral-900 dark:text-neutral-50">{username}</p>
+            <p className="truncate text-sm text-neutral-600 dark:text-neutral-400">{user?.email || '—'}</p>
             {user?.phone && (
-              <p className="truncate text-sm text-neutral-600">
+              <p className="truncate text-sm text-neutral-600 dark:text-neutral-400">
                 {user.phone}
-                <span className="ml-2 text-xs text-neutral-500">You can log in with this number</span>
+                <span className="ml-2 text-xs text-neutral-500 dark:text-neutral-400">You can log in with this number</span>
               </p>
             )}
           </div>
@@ -174,7 +176,7 @@ export default function Settings() {
       </section>
 
       <section className="card mt-4 p-5 sm:p-6" aria-labelledby="account-heading">
-        <h2 id="account-heading" className="font-semibold text-neutral-900">Account</h2>
+        <h2 id="account-heading" className="font-semibold text-neutral-900 dark:text-neutral-50">Account</h2>
         <div className="mt-4 space-y-3">
           <SettingRow
             icon={KeyIcon}
@@ -209,8 +211,30 @@ export default function Settings() {
           <SettingRow
             icon={MoonIcon}
             title="Appearance"
-            text="Dark theme — easy on the eyes, day or night"
-            action={<span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200">Dark</span>}
+            text="Light, dark, or match your device"
+            action={
+              <div className="flex rounded-full border border-neutral-300 p-0.5 dark:border-neutral-700" role="group" aria-label="Theme">
+                {[
+                  ['light', 'Light'],
+                  ['dark', 'Dark'],
+                  ['system', 'System'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setPreference(value)}
+                    aria-pressed={preference === value}
+                    className={`min-h-[36px] rounded-full px-3.5 text-sm font-medium transition ${
+                      preference === value
+                        ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
+                        : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-50'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            }
           />
           <SettingRow
             icon={TrashIcon}
@@ -233,7 +257,7 @@ export default function Settings() {
       <p className="mt-6 text-center">
         <Link
           to="/terms"
-          className="inline-flex items-center gap-2 text-sm font-medium text-accent-700 transition hover:text-accent-700"
+          className="inline-flex items-center gap-2 text-sm font-medium text-accent-700 dark:text-accent-300 transition hover:text-accent-700 dark:hover:text-accent-300"
         >
           <DocumentTextIcon className="h-5 w-5" aria-hidden="true" />
           Terms and Conditions
@@ -243,7 +267,7 @@ export default function Settings() {
       <Modal open={passwordOpen} onClose={closePassword} title="Change password">
         <form onSubmit={submitPassword} noValidate className="space-y-4">
           {formError && (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p role="alert" className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-700 dark:text-red-300">
               {formError}
             </p>
           )}
@@ -287,7 +311,7 @@ export default function Settings() {
       <Modal open={emailOpen} onClose={closeEmail} title="Change email">
         <form onSubmit={submitEmail} noValidate className="space-y-4">
           {formError && (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p role="alert" className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-700 dark:text-red-300">
               {formError}
             </p>
           )}
@@ -313,7 +337,7 @@ export default function Settings() {
             value={emailForm.currentPassword}
             onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })}
           />
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <p className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
             After updating, you’ll be signed out and can log in again with your new email
             {user?.phone ? ' (or your phone number)' : ''}.
           </p>
@@ -337,13 +361,13 @@ export default function Settings() {
         }}
         title="Delete your account?"
       >
-        <p className="text-sm leading-relaxed text-neutral-700">
+        <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
           This permanently deletes your account and every subscription you track.
           It cannot be undone.
         </p>
         <div className="mt-4">
           <label htmlFor="deleteConfirm" className="label">
-            Type <span className="font-bold text-red-700">DELETE</span> to confirm
+            Type <span className="font-bold text-red-700 dark:text-red-300">DELETE</span> to confirm
           </label>
           <input
             id="deleteConfirm"

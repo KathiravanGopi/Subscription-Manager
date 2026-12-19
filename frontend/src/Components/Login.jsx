@@ -47,7 +47,7 @@ export default function Login() {
       footer={
         <>
           Don’t have an account?{' '}
-          <Link to="/signup" className="font-semibold text-accent-700 hover:text-accent-700">
+          <Link to="/signup" className="font-semibold text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">
             Create one free
           </Link>
         </>
@@ -83,7 +83,7 @@ export default function Login() {
           {...register('password', { required: 'Enter your password' })}
         />
         <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-medium text-accent-700 hover:text-accent-700">
+          <Link to="/forgot-password" className="text-sm font-medium text-accent-700 dark:text-accent-300 hover:text-accent-700 dark:hover:text-accent-300">
             Forgot password?
           </Link>
         </div>

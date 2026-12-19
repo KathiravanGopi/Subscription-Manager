@@ -11,8 +11,8 @@ export default function NotFound() {
           <Logo size={48} withText={false} to={null} />
         </div>
         <p className=" mt-6 text-6xl font-bold tracking-tight">404</p>
-        <h1 className="mt-2 text-xl font-semibold text-neutral-900">This page doesn’t exist</h1>
-        <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+        <h1 className="mt-2 text-xl font-semibold text-neutral-900 dark:text-neutral-50">This page doesn’t exist</h1>
+        <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
           The link may be old, or the page may have moved. Your subscriptions are
           still right where you left them.
         </p>
