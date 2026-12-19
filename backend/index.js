@@ -54,18 +54,53 @@ app.use(cookieParser());
 
 // A Mongo outage must not stop the process listening: /health keeps
 // responding (reporting db: "disconnected") until the DB is back.
-mongoose
-  .connect(process.env.MONGO_URI || 'mongodb://localhost:27017/subscription_management', {
-    serverSelectionTimeoutMS: 5000,
-  })
-  .then(() => {
-    console.log('Connected to MongoDB');
-  })
-  .catch((err) => {
-    console.error('Failed to connect to MongoDB:', err.message);
-  });
+// The connection promise is cached on `global` so serverless invocations
+// (Vercel) reuse one Mongoose connection instead of reconnecting per request.
+function connectDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose.connection);
+  if (global.__subscriptionManagerDbPromise) return global.__subscriptionManagerDbPromise;
+
+  const uri =
+    process.env.MONGO_URI ||
+    (process.env.NODE_ENV === 'production'
+      ? null
+      : 'mongodb://localhost:27017/subscription_management');
+  if (!uri) {
+    console.error('MONGO_URI is not set; database routes will return 503');
+    return Promise.resolve(null);
+  }
+
+  global.__subscriptionManagerDbPromise = mongoose
+    .connect(uri, { serverSelectionTimeoutMS: 5000 })
+    .then(() => {
+      console.log('Connected to MongoDB');
+      return mongoose.connection;
+    })
+    .catch((err) => {
+      console.error('Failed to connect to MongoDB:', err.message);
+      global.__subscriptionManagerDbPromise = null;
+      return null;
+    });
+  return global.__subscriptionManagerDbPromise;
+}
 mongoose.connection.on('error', (err) => {
   console.error('MongoDB connection error:', err.message);
+});
+connectDB();
+
+// API routes wait (briefly) for the DB so a cold serverless start does not
+// fail the first request; health/root always answer immediately.
+app.use(async (req, res, next) => {
+  if (req.path === '/' || req.path === '/health') return next();
+  if (mongoose.connection.readyState === 1) return next();
+  const connection = await Promise.race([
+    connectDB(),
+    new Promise((resolve) => setTimeout(() => resolve(null), 8000)),
+  ]);
+  if (!connection || mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database unavailable. Please try again shortly.' });
+  }
+  return next();
 });
 
 app.use('/', indexRouter);
