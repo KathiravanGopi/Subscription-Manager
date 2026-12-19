@@ -24,7 +24,7 @@ A full-stack MERN app with a mobile-first, installable (PWA) frontend — built 
 |---|---|
 | Frontend | React 19, Vite, Tailwind CSS 3, Redux Toolkit, React Router, Axios |
 | Backend | Node.js, Express, Mongoose (MongoDB), JWT (cookie + Bearer), bcryptjs, Resend |
-| Deploy | Render (frontend static + backend web service) — see `render.yaml` |
+| Deploy | Frontend on Netlify (https://subscriptionmanager.netlify.app), backend serverless on Vercel (https://subscription-manager-api-gilt.vercel.app) |
 
 ## Quick start
 
@@ -58,7 +58,7 @@ npm run dev            # http://localhost:5173
 npm run build          # production build to dist/
 ```
 
-Set `VITE_API_URL` to point at your backend (defaults to the deployed Render API).
+Set `VITE_API_URL` to point at your backend (defaults to the deployed Vercel API).
 
 ## API overview
 
@@ -88,9 +88,9 @@ Validation errors return `400 {message, errors:[…]}`.
 
 ## Deployment notes
 
-- Backend on Render: root `backend`, start `npm start`, set the env vars above (`NODE_ENV=production`, `FRONTEND_URL` + `CORS_ORIGINS` to your frontend URL).
-- Frontend on Render/Netlify: root `frontend`, build `npm install && npm run build`, publish `dist`, SPA rewrite to `/index.html` (included), set `VITE_API_URL`.
-- Schedule reminders by calling `POST /subscriptions/reminders/run` daily (e.g. Render Cron / GitHub Actions) with a user token, or extend it to a server-side job.
+- Backend on Vercel (project `subscription-manager-api`, serverless Express via `backend/api/index.js` + `backend/vercel.json`): set the env vars above (`MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL` + `CORS_ORIGINS` to the frontend URL). MongoDB Atlas network access must allow `0.0.0.0/0` (Vercel IPs are dynamic). Also runs anywhere with `npm start` in `backend/` (e.g. Render).
+- Frontend on Netlify (https://subscriptionmanager.netlify.app): build config in `netlify.toml` (base `frontend`, `npm run build`, publish `dist`, SPA rewrite included). Optionally set `VITE_API_URL`; it defaults to the Vercel API.
+- Schedule reminders by calling `POST /subscriptions/reminders/run` daily (e.g. Vercel Cron / GitHub Actions) with a user token, or extend it to a server-side job.
 
 ## iOS roadmap
 
