@@ -1,249 +1,218 @@
-import { Link } from 'react-router-dom';
-import { 
-  BellAlertIcon, 
-  CalendarIcon, 
-  CreditCardIcon, 
-  ChartBarIcon,
+import { Link } from 'react-router-dom'
+import {
   ArrowRightIcon,
+  BellAlertIcon,
+  CalendarDaysIcon,
+  ChartBarIcon,
   CheckCircleIcon,
-  SparklesIcon
-} from '@heroicons/react/24/outline';
-import LiquidEther from './LiquidEther';
+  DevicePhoneMobileIcon,
+  MagnifyingGlassIcon,
+} from '@heroicons/react/24/outline'
+import { Background, BrandAvatar, Logo } from './ui'
+import { formatMoney } from '../lib/subscriptions'
 
-const LandingPage = () => {
-  const features = [
-    {
-      icon: BellAlertIcon,
-      title: 'Smart Reminders',
-      description: 'Never miss a payment with intelligent notifications before renewal dates.'
-    },
-    {
-      icon: CalendarIcon,
-      title: 'Track Everything',
-      description: 'Manage all your subscriptions in one beautiful, organized dashboard.'
-    },
-    {
-      icon: CreditCardIcon,
-      title: 'Cost Analysis',
-      description: 'See exactly how much you\'re spending monthly and yearly on subscriptions.'
-    },
-    {
-      icon: ChartBarIcon,
-      title: 'Insights & Reports',
-      description: 'Get detailed analytics about your subscription spending patterns.'
-    }
-  ];
+const FEATURES = [
+  {
+    icon: ChartBarIcon,
+    title: 'Know your real monthly spend',
+    text: 'Weekly, quarterly and yearly plans are converted to a monthly equivalent, so one number tells the whole story.',
+  },
+  {
+    icon: BellAlertIcon,
+    title: 'Renewals, before they surprise you',
+    text: 'See what renews in the next 7 days, what is overdue, and when a free trial is about to turn into a charge.',
+  },
+  {
+    icon: MagnifyingGlassIcon,
+    title: 'Find and tidy in seconds',
+    text: 'Search, filter by category or status, sort by renewal or price — and pause or cancel the ones you no longer use.',
+  },
+  {
+    icon: DevicePhoneMobileIcon,
+    title: 'Feels like an app',
+    text: 'Mobile-first design you can install to your home screen. Your subscriptions are one tap away, anywhere.',
+  },
+]
 
-  const benefits = [
-    'Unlimited subscription tracking',
-    'Email notifications before renewals',
-    'Beautiful, intuitive interface',
-    'Secure data encryption',
-    'Cross-device synchronization',
-    'Detailed spending analytics'
-  ];
+const STEPS = [
+  { title: 'Create your free account', text: 'Sign up with your email — add your phone number if you would rather log in with that.' },
+  { title: 'Add your subscriptions', text: 'Tap a popular service like Netflix or Spotify, or add anything custom with its price and billing cycle.' },
+  { title: 'Stay ahead of renewals', text: 'Your dashboard shows monthly and yearly spend, upcoming renewals and a category breakdown at a glance.' },
+]
 
+const PREVIEW_SUBS = [
+  { name: 'Netflix', category: 'Entertainment', color: '#e50914', price: 499, note: 'Renews in 3 days' },
+  { name: 'Spotify', category: 'Music', color: '#1db954', price: 119, note: 'Renews in 9 days' },
+  { name: 'iCloud+', category: 'Cloud & Storage', color: '#3693f3', price: 75, note: 'Renews in 14 days' },
+  { name: 'ChatGPT Plus', category: 'Software', color: '#10a37f', price: 1999, note: 'Free trial ends soon' },
+]
+
+function PreviewCard() {
+  const monthly = PREVIEW_SUBS.reduce((sum, s) => sum + s.price, 0)
   return (
-    <div className="relative min-h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0 w-full h-full">
-        <LiquidEther 
-          colors={['#5227FF', '#FF9FFC', '#B19EEF']} 
-          mouseForce={20} 
-          cursorSize={100} 
-          autoDemo={true} 
-        />
+    <div className="glass relative mx-auto w-full max-w-md p-5 shadow-glow sm:p-6" aria-hidden="true">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Monthly spend</p>
+          <p className="mt-1 text-3xl font-bold text-white">{formatMoney(monthly)}</p>
+        </div>
+        <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
+          4 active
+        </span>
       </div>
-
-      {/* Navigation */}
-      <nav className="relative z-10 bg-white/10 dark:bg-gray-800/10 backdrop-blur-md border-b border-white/20 dark:border-gray-700/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <img
-                className="w-8 h-8 mr-2"
-                src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/logo.svg"
-                alt="Logo"
-              />
-              <span className="text-xl font-bold text-white dark:text-white">
-                Subscription Manager
-              </span>
+      <div className="mt-5 space-y-3">
+        {PREVIEW_SUBS.map((s) => (
+          <div key={s.name} className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-3">
+            <BrandAvatar name={s.name} color={s.color} size={42} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-white">{s.name}</p>
+              <p className="truncate text-xs text-slate-400">{s.note}</p>
             </div>
-            <div className="flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="text-white/90 dark:text-gray-200 hover:text-white dark:hover:text-white font-medium transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                to="/signup"
-                className="px-6 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white font-medium rounded-lg transition-all transform hover:scale-105 shadow-lg hover:shadow-xl border border-white/30"
-              >
-                Get Started
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative z-10 pt-20 pb-32 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 dark:bg-primary-900/30 backdrop-blur-md text-white dark:text-primary-200 font-medium border border-white/30">
-              <SparklesIcon className="w-5 h-5 mr-2" />
-              Free Forever
-            </div>
-          </div>
-          
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white dark:text-white mb-6 leading-tight drop-shadow-lg">
-            Take Control of Your
-            <br />
-            <span className="bg-gradient-to-r from-pink-300 via-purple-300 to-indigo-300 bg-clip-text text-transparent">
-              Subscriptions
-            </span>
-          </h1>
-          
-          <p className="text-xl sm:text-2xl text-white/90 dark:text-gray-200 mb-10 max-w-3xl mx-auto drop-shadow-md">
-            Track, manage, and optimize all your subscriptions in one place. 
-            Never miss a payment or renewal date again.
-          </p>
-
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link
-              to="/signup"
-              className="w-full sm:w-auto px-8 py-4 bg-white/25 hover:bg-white/35 backdrop-blur-md text-white text-lg font-semibold rounded-lg transition-all transform hover:scale-105 shadow-xl hover:shadow-2xl flex items-center justify-center border border-white/30"
-            >
-              Start Free Now
-              <ArrowRightIcon className="w-5 h-5 ml-2" />
-            </Link>
-            <Link
-              to="/login"
-              className="w-full sm:w-auto px-8 py-4 bg-white/15 dark:bg-gray-800/15 hover:bg-white/25 dark:hover:bg-gray-700/25 backdrop-blur-md text-white dark:text-white text-lg font-semibold rounded-lg border-2 border-white/40 dark:border-gray-400/40 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl"
-            >
-              Sign In
-            </Link>
-          </div>
-
-          {/* Stats */}
-          <div className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="bg-white/20 dark:bg-gray-800/20 backdrop-blur-md rounded-xl p-6 shadow-lg border border-white/30 dark:border-gray-700/30">
-              <div className="text-4xl font-bold text-white dark:text-white mb-2">100%</div>
-              <div className="text-white/90 dark:text-gray-200 font-medium">Free to Use</div>
-            </div>
-            <div className="bg-white/20 dark:bg-gray-800/20 backdrop-blur-md rounded-xl p-6 shadow-lg border border-white/30 dark:border-gray-700/30">
-              <div className="text-4xl font-bold text-white dark:text-white mb-2">24/7</div>
-              <div className="text-white/90 dark:text-gray-200 font-medium">Access Anytime</div>
-            </div>
-            <div className="bg-white/20 dark:bg-gray-800/20 backdrop-blur-md rounded-xl p-6 shadow-lg border border-white/30 dark:border-gray-700/30">
-              <div className="text-4xl font-bold text-white dark:text-white mb-2">∞</div>
-              <div className="text-white/90 dark:text-gray-200 font-medium">Unlimited Subscriptions</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="relative z-10 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white dark:text-white mb-4">
-              Everything You Need
-            </h2>
-            <p className="text-xl text-white/90 dark:text-gray-200">
-              Powerful features to manage your subscriptions effortlessly
+            <p className="text-sm font-semibold text-slate-100">
+              {formatMoney(s.price)}
+              <span className="text-xs font-normal text-slate-500">/mo</span>
             </p>
           </div>
+        ))}
+      </div>
+      <div className="mt-5">
+        <div className="flex justify-between text-xs text-slate-400">
+          <span>Entertainment</span>
+          <span>{formatMoney(499)}</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-full w-[19%] rounded-full bg-gradient-to-r from-brand to-fuchsia-400" />
+        </div>
+        <div className="mt-3 flex justify-between text-xs text-slate-400">
+          <span>Software</span>
+          <span>{formatMoney(1999)}</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-full w-[74%] rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="bg-white/15 dark:bg-gray-800/15 backdrop-blur-md rounded-xl p-6 shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 border border-white/30 dark:border-gray-700/30"
-              >
-                <div className="w-12 h-12 bg-primary-500/30 dark:bg-primary-900/40 backdrop-blur-sm rounded-lg flex items-center justify-center mb-4 border border-white/20">
-                  <feature.icon className="w-6 h-6 text-white dark:text-primary-200" />
-                </div>
-                <h3 className="text-xl font-bold text-white dark:text-white mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-white/80 dark:text-gray-200">
-                  {feature.description}
-                </p>
-              </div>
+export default function LandingPage() {
+  return (
+    <div className="relative min-h-dvh">
+      <Background />
+      <header className="pt-safe">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+          <Logo />
+          <nav className="flex items-center gap-2" aria-label="Main">
+            <Link to="/login" className="btn-ghost min-h-[40px] px-4 py-2">Log in</Link>
+            <Link to="/signup" className="btn-primary min-h-[40px] px-4 py-2">Sign up free</Link>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-2 lg:pt-16">
+          <div className="animate-fade-up text-center lg:text-left">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-brand-lilac">
+              <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
+              Every renewal, in one place
+            </p>
+            <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Stop paying for subscriptions{' '}
+              <span className="gradient-text">you forgot about.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg lg:mx-0">
+              Track Netflix, Spotify, cloud storage and everything else you pay for —
+              see your true monthly and yearly spend, and get ahead of every renewal
+              and free-trial deadline.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link to="/signup" className="btn-primary px-7 py-3 text-base">
+                Start tracking — it’s free
+                <ArrowRightIcon className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <Link to="/login" className="btn-ghost px-7 py-3 text-base">
+                I already have an account
+              </Link>
+            </div>
+            <ul className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-400 lg:justify-start">
+              {['Free to use', 'No card required', 'Installable on your phone'].map((item) => (
+                <li key={item} className="inline-flex items-center gap-1.5">
+                  <CheckCircleIcon className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="animate-fade-up">
+            <PreviewCard />
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6" aria-labelledby="features-heading">
+          <h2 id="features-heading" className="text-center text-3xl font-bold tracking-tight text-white">
+            Built to keep your money <span className="gradient-text">under control</span>
+          </h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <article key={title} className="glass glass-hover p-6">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/15 text-brand-lilac">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-semibold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{text}</p>
+              </article>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Benefits Section */}
-      <section className="relative z-10 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="bg-gradient-to-br from-primary-600/80 to-purple-600/80 backdrop-blur-md rounded-2xl p-8 sm:p-12 shadow-2xl border border-white/30">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-                Why Choose Subscription Manager?
+        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6" aria-labelledby="how-heading">
+          <h2 id="how-heading" className="text-center text-3xl font-bold tracking-tight text-white">
+            Up and running in <span className="gradient-text">three steps</span>
+          </h2>
+          <ol className="mt-10 grid gap-4 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="glass p-6">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-fuchsia-500 font-bold text-white shadow-glow">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 font-semibold text-white">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+          <div className="glass relative overflow-hidden p-8 text-center sm:p-12">
+            <div aria-hidden="true" className="absolute -top-24 left-1/2 h-64 w-[32rem] -translate-x-1/2 rounded-full bg-brand/30 blur-[90px]" />
+            <div className="relative">
+              <h2 className="text-3xl font-bold tracking-tight text-white">
+                Your first renewal surprise could be your last.
               </h2>
-              <p className="text-xl text-primary-100">
-                Join thousands managing their subscriptions smarter
+              <p className="mx-auto mt-3 max-w-lg text-slate-400">
+                Add your subscriptions today and see exactly what they cost you every
+                month and every year. Free, with no card required.
               </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {benefits.map((benefit, index) => (
-                <div
-                  key={index}
-                  className="flex items-start space-x-3 bg-white/15 backdrop-blur-sm rounded-lg p-4 hover:bg-white/25 transition-all border border-white/20"
-                >
-                  <CheckCircleIcon className="w-6 h-6 text-white flex-shrink-0 mt-0.5" />
-                  <span className="text-white font-medium">{benefit}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-12 text-center">
-              <Link
-                to="/signup"
-                className="inline-flex items-center px-8 py-4 bg-white hover:bg-gray-100 text-primary-600 text-lg font-semibold rounded-lg transition-all transform hover:scale-105 shadow-xl"
-              >
-                Get Started for Free
-                <ArrowRightIcon className="w-5 h-5 ml-2" />
+              <Link to="/signup" className="btn-primary mt-7 px-7 py-3 text-base">
+                Create your free account
+                <ArrowRightIcon className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* CTA Section */}
-      <section className="relative z-10 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
-            Ready to Get Started?
-          </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-10">
-            Join now and take control of your subscription spending today.
-          </p>
-          <Link
-            to="/signup"
-            className="inline-flex items-center px-10 py-5 bg-primary-600 hover:bg-primary-700 text-white text-xl font-semibold rounded-lg transition-all transform hover:scale-105 shadow-2xl hover:shadow-primary-500/50"
-          >
-            Create Your Free Account
-            <ArrowRightIcon className="w-6 h-6 ml-3" />
-          </Link>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="relative z-10 bg-white/10 dark:bg-gray-800/10 backdrop-blur-md border-t border-white/20 dark:border-gray-700/30 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-white/80 dark:text-gray-200">
-            © 2025 Subscription Manager. Built with ❤️ for better subscription management.
-          </p>
+      <footer className="border-t border-white/[0.06] pb-safe">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6">
+          <Logo size={30} />
+          <nav className="flex items-center gap-6" aria-label="Footer">
+            <Link to="/login" className="transition hover:text-slate-300">Log in</Link>
+            <Link to="/signup" className="transition hover:text-slate-300">Sign up</Link>
+            <Link to="/terms" className="transition hover:text-slate-300">Terms &amp; Conditions</Link>
+          </nav>
+          <p>© {new Date().getFullYear()} Subscription Manager</p>
         </div>
       </footer>
     </div>
-  );
-};
-
-export default LandingPage;
+  )
+}

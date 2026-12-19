@@ -1,13 +1,6 @@
-import React from "react";
-import { Outlet } from "react-router-dom";
-import Login from "./Components/Login";
+import { Outlet } from 'react-router-dom'
 
-function App() {
-  return (
-    <div>
-      <Outlet/>
-    </div>
-  );
+// Kept for compatibility; routing is defined in routes.jsx.
+export default function App() {
+  return <Outlet />
 }
-
-export default App;

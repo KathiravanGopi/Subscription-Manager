@@ -1,131 +1,156 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axiosInstance from '../config/axiosInstance'
-import { api_url } from '../config/apiConfig'
 
 // Bootstrap from localStorage (only user data, not token)
-const storedUser = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_user') : null
+const storedUser =
+  typeof localStorage !== 'undefined' ? localStorage.getItem('auth_user') : null
 
+const errMsg = (err, fallback) =>
+  err.response?.data?.message ||
+  (err.request ? 'Could not reach the server. Check your connection and try again.' : fallback)
+
+const storeSession = (data) => {
+  if (data?.token) localStorage.setItem('auth_token', data.token)
+  if (data?.user) localStorage.setItem('auth_user', JSON.stringify(data.user))
+}
+
+const clearSession = () => {
+  localStorage.removeItem('auth_token')
+  localStorage.removeItem('auth_user')
+}
+
+// Login accepts an email address or a phone number as `identifier`.
 export const login = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
   try {
     const res = await axiosInstance.post('/auth/login', credentials)
-    // Store token in localStorage for persistence
-    if (res.data.token) {
-      localStorage.setItem('auth_token', res.data.token)
-    }
-    return res.data // expected { user, token }
+    storeSession(res.data)
+    return res.data // { user, token }
   } catch (err) {
-    const msg = err.response?.data?.message || 'Login failed'
-    return rejectWithValue(msg)
+    return rejectWithValue(errMsg(err, 'Login failed'))
   }
 })
 
 export const register = createAsyncThunk('auth/register', async (payload, { rejectWithValue }) => {
   try {
     const res = await axiosInstance.post('/auth/register', payload)
-    // Store token in localStorage for persistence
-    if (res.data.token) {
-      localStorage.setItem('auth_token', res.data.token)
-    }
-    return res.data // expected { user, token }
+    storeSession(res.data)
+    return res.data // { user, token }
   } catch (err) {
-    const msg = err.response?.data?.message || 'Registration failed'
-    return rejectWithValue(msg)
+    return rejectWithValue(errMsg(err, 'Registration failed'))
   }
 })
 
-export const logoutUser = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
+export const logoutUser = createAsyncThunk('auth/logout', async () => {
   try {
     await axiosInstance.post('/auth/logout')
-    // Clear token from localStorage
-    localStorage.removeItem('auth_token')
-    return true
-  } catch (err) {
-    // Clear token even if logout request fails
-    localStorage.removeItem('auth_token')
-    const msg = err.response?.data?.message || 'Logout failed'
-    return rejectWithValue(msg)
+  } catch {
+    // Local sign-out must succeed even if the server call fails.
   }
+  clearSession()
+  return true
 })
 
 export const checkAuth = createAsyncThunk('auth/check', async (_, { rejectWithValue }) => {
+  // No token → definitely signed out; skip the doomed request.
+  if (!localStorage.getItem('auth_token')) return rejectWithValue('Not signed in')
   try {
     const res = await axiosInstance.get('/auth/check')
-    return res.data // expected { user }
+    storeSession(res.data)
+    return res.data // { user }
   } catch (err) {
-    const msg = err.response?.data?.message || 'Authentication check failed'
-    return rejectWithValue(msg)
+    return rejectWithValue(errMsg(err, 'Authentication check failed'))
   }
 })
 
-export const resetPassword = createAsyncThunk('auth/resetPassword', async (passwordData, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.put('/auth/reset-password', passwordData)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to reset password'
-    return rejectWithValue(msg)
-  }
-})
+// Direct password change (signed in): current + new password.
+export const resetPassword = createAsyncThunk(
+  'auth/resetPassword',
+  async (passwordData, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.put('/auth/reset-password', passwordData)
+      return res.data // { message }
+    } catch (err) {
+      return rejectWithValue(errMsg(err, 'Failed to change password'))
+    }
+  },
+)
 
-export const resetUsername = createAsyncThunk('auth/resetUsername', async (emailData, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.put('/auth/reset-username', emailData)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to reset username'
-    return rejectWithValue(msg)
-  }
-})
+// Direct email change (signed in): new email + current password.
+// The user is signed out afterwards and logs in again with the new email.
+export const resetUsername = createAsyncThunk(
+  'auth/resetUsername',
+  async (emailData, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.put('/auth/reset-username', emailData)
+      return res.data // { message }
+    } catch (err) {
+      return rejectWithValue(errMsg(err, 'Failed to update email'))
+    }
+  },
+)
 
-export const deleteAccount = createAsyncThunk('auth/deleteAccount', async (_, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.delete('/auth/delete-account')
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to delete account'
-    return rejectWithValue(msg)
-  }
-})
+export const deleteAccount = createAsyncThunk(
+  'auth/deleteAccount',
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.delete('/auth/delete-account')
+      clearSession()
+      return res.data // { message }
+    } catch (err) {
+      return rejectWithValue(errMsg(err, 'Failed to delete account'))
+    }
+  },
+)
 
-export const sendPasswordResetOTP = createAsyncThunk('auth/sendPasswordResetOTP', async (data, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.post('/auth/send-password-reset-otp', data)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to send OTP'
-    return rejectWithValue(msg)
-  }
-})
+// Forgot password: request a reset link by email. The UI always shows a
+// generic success message so account existence is never revealed.
+export const forgotPassword = createAsyncThunk(
+  'auth/forgotPassword',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.post('/auth/forgot-password', data)
+      return res.data // { message }
+    } catch (err) {
+      return rejectWithValue(errMsg(err, 'Failed to send reset email'))
+    }
+  },
+)
 
-export const verifyPasswordResetOTP = createAsyncThunk('auth/verifyPasswordResetOTP', async (data, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.post('/auth/verify-password-reset-otp', data)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to verify OTP'
-    return rejectWithValue(msg)
-  }
-})
+// Reset password from the emailed link (?token=...).
+export const resetPasswordWithToken = createAsyncThunk(
+  'auth/resetPasswordWithToken',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await axiosInstance.post('/auth/reset-password-token', data)
+      return res.data // { message }
+    } catch (err) {
+      return rejectWithValue(errMsg(err, 'Failed to reset password'))
+    }
+  },
+)
 
-export const sendEmailUpdateOTP = createAsyncThunk('auth/sendEmailUpdateOTP', async (data, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.post('/auth/send-email-update-otp', data)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to send OTP'
-    return rejectWithValue(msg)
-  }
-})
+const signedIn = (state, action) => {
+  state.loading = false
+  state.isAuthenticated = true
+  state.user = action.payload?.user || state.user
+}
 
-export const verifyEmailUpdateOTP = createAsyncThunk('auth/verifyEmailUpdateOTP', async (data, { rejectWithValue }) => {
-  try {
-    const res = await axiosInstance.post('/auth/verify-email-update-otp', data)
-    return res.data // expected { message }
-  } catch (err) {
-    const msg = err.response?.data?.message || 'Failed to verify OTP'
-    return rejectWithValue(msg)
-  }
-})
+const signedOut = (state) => {
+  state.loading = false
+  state.isAuthenticated = false
+  state.user = null
+  clearSession()
+}
+
+const pending = (state) => {
+  state.loading = true
+  state.error = null
+}
+
+const rejected = (fallback) => (state, action) => {
+  state.loading = false
+  state.error = action.payload || fallback
+}
 
 const authSlice = createSlice({
   name: 'auth',
@@ -134,7 +159,7 @@ const authSlice = createSlice({
     isAuthenticated: false,
     loading: false,
     error: null,
-    isChecking: true, // For initial auth check
+    isChecking: true,
   },
   reducers: {
     clearError(state) {
@@ -143,182 +168,52 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Login
-      .addCase(login.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(login.fulfilled, (state, action) => {
-        state.loading = false
-        state.isAuthenticated = true
-        state.user = action.payload?.user || null
-        if (typeof localStorage !== 'undefined' && action.payload?.user) {
-          localStorage.setItem('auth_user', JSON.stringify  (action.payload.user))
-        }
-      })
+      .addCase(login.pending, pending)
+      .addCase(login.fulfilled, signedIn)
       .addCase(login.rejected, (state, action) => {
-        state.loading = false
         state.isAuthenticated = false
-        state.error = action.payload || 'Login failed'
+        rejected('Login failed')(state, action)
       })
-      // Register
-      .addCase(register.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(register.fulfilled, (state, action) => {
-        state.loading = false
-        state.isAuthenticated = true
-        state.user = action.payload?.user || null
-        if (typeof localStorage !== 'undefined' && action.payload?.user) {
-          localStorage.setItem('auth_user', JSON.stringify(action.payload.user))
-        }
-      })
+      .addCase(register.pending, pending)
+      .addCase(register.fulfilled, signedIn)
       .addCase(register.rejected, (state, action) => {
-        state.loading = false
         state.isAuthenticated = false
-        state.error = action.payload || 'Registration failed'
+        rejected('Registration failed')(state, action)
       })
-      // Logout
-      .addCase(logoutUser.pending, (state) => {
-        state.loading = true
-      })
-      .addCase(logoutUser.fulfilled, (state) => {
-        state.loading = false
-        state.isAuthenticated = false
-        state.user = null
-        state.error = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
-      })
-      .addCase(logoutUser.rejected, (state) => {
-        state.loading = false
-        state.isAuthenticated = false
-        state.user = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
-      })
-      // Check Auth
+      .addCase(logoutUser.fulfilled, signedOut)
+      .addCase(logoutUser.rejected, signedOut)
       .addCase(checkAuth.pending, (state) => {
         state.isChecking = true
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
         state.isChecking = false
-        state.isAuthenticated = true
-        state.user = action.payload?.user || null
-        if (typeof localStorage !== 'undefined' && action.payload?.user) {
-          localStorage.setItem('auth_user', JSON.stringify(action.payload.user))
-        }
+        signedIn(state, action)
       })
       .addCase(checkAuth.rejected, (state) => {
         state.isChecking = false
-        state.isAuthenticated = false
-        state.user = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
+        signedOut(state)
       })
-      // Reset Password
-      .addCase(resetPassword.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
+      .addCase(resetPassword.pending, pending)
       .addCase(resetPassword.fulfilled, (state) => {
         state.loading = false
       })
-      .addCase(resetPassword.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to reset password'
-      })
-      // Reset Username
-      .addCase(resetUsername.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(resetUsername.fulfilled, (state) => {
-        state.loading = false
-        state.isAuthenticated = false
-        state.user = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
-      })
-      .addCase(resetUsername.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to reset username'
-      })
-      // Delete Account
-      .addCase(deleteAccount.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(deleteAccount.fulfilled, (state) => {
-        state.loading = false
-        state.isAuthenticated = false
-        state.user = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
-      })
-      .addCase(deleteAccount.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to delete account'
-      })
-      // Send Password Reset OTP
-      .addCase(sendPasswordResetOTP.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(sendPasswordResetOTP.fulfilled, (state) => {
+      .addCase(resetPassword.rejected, rejected('Failed to change password'))
+      .addCase(resetUsername.pending, pending)
+      .addCase(resetUsername.fulfilled, signedOut)
+      .addCase(resetUsername.rejected, rejected('Failed to update email'))
+      .addCase(deleteAccount.pending, pending)
+      .addCase(deleteAccount.fulfilled, signedOut)
+      .addCase(deleteAccount.rejected, rejected('Failed to delete account'))
+      .addCase(forgotPassword.pending, pending)
+      .addCase(forgotPassword.fulfilled, (state) => {
         state.loading = false
       })
-      .addCase(sendPasswordResetOTP.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to send OTP'
-      })
-      // Verify Password Reset OTP
-      .addCase(verifyPasswordResetOTP.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(verifyPasswordResetOTP.fulfilled, (state) => {
+      .addCase(forgotPassword.rejected, rejected('Failed to send reset email'))
+      .addCase(resetPasswordWithToken.pending, pending)
+      .addCase(resetPasswordWithToken.fulfilled, (state) => {
         state.loading = false
       })
-      .addCase(verifyPasswordResetOTP.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to verify OTP'
-      })
-      // Send Email Update OTP
-      .addCase(sendEmailUpdateOTP.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(sendEmailUpdateOTP.fulfilled, (state) => {
-        state.loading = false
-      })
-      .addCase(sendEmailUpdateOTP.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to send OTP'
-      })
-      // Verify Email Update OTP
-      .addCase(verifyEmailUpdateOTP.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(verifyEmailUpdateOTP.fulfilled, (state) => {
-        state.loading = false
-        state.isAuthenticated = false
-        state.user = null
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-        }
-      })
-      .addCase(verifyEmailUpdateOTP.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload || 'Failed to verify OTP'
-      })
+      .addCase(resetPasswordWithToken.rejected, rejected('Failed to reset password'))
   },
 })
 

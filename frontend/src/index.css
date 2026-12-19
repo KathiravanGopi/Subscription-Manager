@@ -2,46 +2,140 @@
 @tailwind components;
 @tailwind utilities;
 
-.sub-form{
-    max-width: 100vw;
-    max-height: 100vh;
-}
-body{
-    max-width: 100vw;
-    height: 100vh;
-    overflow-x: hidden;
-    overflow-y: hidden;
+:root {
+  color-scheme: dark;
+  --brand: #5227ff;
+  --brand-pink: #ff9ffc;
 }
 
-/* Prevent dropdown from causing horizontal overflow */
-.navbar-container {
-    position: relative;
-    overflow-x: hidden;
+html {
+  scroll-behavior: smooth;
 }
 
-/* Ensure profile dropdown stays within viewport */
-.profile-dropdown {
-    position: absolute;
-    right: 0;
-    min-width: 12rem;
-    max-width: 90vw;
+body {
+  @apply bg-ink-950 text-slate-100 antialiased;
+  font-family: theme(fontFamily.sans);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 
-/* Prevent horizontal scroll on small screens */
-@media (max-width: 640px) {
-    .profile-dropdown {
-        right: 0.5rem;
-        max-width: calc(100vw - 1rem);
-    }
+#root {
+  min-height: 100dvh;
 }
 
-/* Ensure the main container doesn't expand */
-html, #root {
-    overflow-x: hidden;
-    height: 100vh;
+/* iOS safe areas (notch / home indicator) */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+/* room for the mobile bottom tab bar + home indicator */
+.pb-tabbar { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .pb-tabbar { padding-bottom: 3rem; }
 }
 
-/* Fix for potential width expansion */
+::selection {
+  background: rgba(82, 39, 255, 0.55);
+  color: #fff;
+}
+
+/* Slim themed scrollbar */
 * {
-    box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 108, 255, 0.45) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(139, 108, 255, 0.4);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track { background: transparent; }
+
+:focus-visible {
+  outline: 2px solid var(--brand-pink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .glass {
+    @apply rounded-3xl border border-white/10 bg-white/[0.04] shadow-glass backdrop-blur-xl;
+  }
+  .glass-hover {
+    @apply transition duration-200 hover:border-white/20 hover:bg-white/[0.07];
+  }
+  .btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
+      bg-gradient-to-r from-brand to-fuchsia-500 px-5 py-2.5 text-sm font-semibold
+      text-white shadow-glow transition hover:brightness-110 active:scale-[0.98]
+      disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
+      border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium
+      text-slate-200 transition hover:bg-white/[0.09] active:scale-[0.98]
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-danger {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
+      bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition
+      hover:bg-rose-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .input {
+    @apply block min-h-[44px] w-full rounded-2xl border border-white/10 bg-ink-800/80
+      px-4 py-2.5 text-base text-slate-100 placeholder:text-slate-500
+      transition focus:border-brand-light focus:outline-none focus:ring-2
+      focus:ring-brand/40 disabled:opacity-60 sm:text-sm;
+    color-scheme: dark;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-300;
+  }
+  .field-error {
+    @apply mt-1.5 text-sm text-rose-300;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-lilac via-brand-pink to-fuchsia-300 bg-clip-text text-transparent;
+  }
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* Hide number-input spinners for price fields */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,116 +1,165 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
-import { register as registerThunk, selectAuthLoading, selectAuthError, selectIsAuthenticated } from '../redux/authSlice'
-import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import LiquidEther from './LiquidEther'
+import {
+  clearError,
+  register as registerThunk,
+  selectAuthError,
+  selectAuthLoading,
+  selectIsAuthenticated,
+} from '../redux/authSlice'
+import { AuthError, AuthLayout, PasswordField } from './AuthLayout'
+import { Spinner } from './ui'
 
-const Signup = () => {
-    const dispatch = useDispatch()
-    const navigate = useNavigate()
-    const loading = useSelector(selectAuthLoading)
-    const error = useSelector(selectAuthError)
-    const isAuthenticated = useSelector(selectIsAuthenticated)
-    const { handleSubmit, register, watch, formState: { errors } } = useForm()
+// Indian mobiles (with optional +91 / 0) and general international numbers.
+export const PHONE_PATTERN = /^(\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}$|^\+[1-9]\d{6,14}$/
 
-    useEffect(() => {
-        if (isAuthenticated) {
-            navigate('/dashboard/view-subs');
-        }
-    }, [isAuthenticated, navigate]);
+export default function Signup() {
+  const { handleSubmit, register, watch, formState: { errors } } = useForm()
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const loading = useSelector(selectAuthLoading)
+  const error = useSelector(selectAuthError)
+  const isAuthenticated = useSelector(selectIsAuthenticated)
 
-    const onSubmit = async (data) => {
-        const { username, email, password, confirmPassword } = data
-        if (password !== confirmPassword) {
-            toast.error('Passwords do not match!', {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-            return
-        }
-        const action = await dispatch(registerThunk({ name: username, email, password }))
-        if (registerThunk.fulfilled.match(action)) {
-            toast.success('Account created successfully! Welcome aboard.', {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-            navigate('/dashboard/view-subs')
-        } else {
-            toast.error(action.payload || 'Registration failed. Please try again.', {
-                position: 'top-right',
-                autoClose: 4000,
-            })
-        }
+  useEffect(() => {
+    dispatch(clearError())
+  }, [dispatch])
+
+  useEffect(() => {
+    if (isAuthenticated) navigate('/dashboard', { replace: true })
+  }, [isAuthenticated, navigate])
+
+  const onSubmit = async (data) => {
+    const payload = {
+      name: data.name.trim(),
+      email: data.email.trim(),
+      password: data.password,
     }
+    if (data.phone?.trim()) payload.phone = data.phone.trim()
+    const action = await dispatch(registerThunk(payload))
+    if (registerThunk.fulfilled.match(action)) {
+      toast.success('Account created — welcome aboard!')
+      navigate('/dashboard')
+    }
+  }
 
-    return (
-        <section className="relative bg-gray-50 dark:bg-gray-900 min-h-screen overflow-hidden">
-            <div className="absolute inset-0 w-full h-full">
-                <LiquidEther 
-                    colors={['#5227FF', '#FF9FFC', '#B19EEF']} 
-                    mouseForce={20} 
-                    cursorSize={100} 
-                    autoDemo={true} 
-                />
-            </div>
-            <div className="relative flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-8 mx-auto min-h-screen lg:py-0 z-10">
-                <p className="flex items-center mb-3 sm:mb-6 text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
-                    <img className="w-6 h-6 sm:w-8 sm:h-8 mr-2" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/logo.svg" alt="logo" />
-                    Subscription Manager
-                </p>
-                <div className="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
-                    <div className="p-4 sm:p-8 space-y-3 sm:space-y-4 md:space-y-6">
-                        <h1 className="text-lg sm:text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
-                            Create an account
-                        </h1>
-                        {error && <p className="text-red-500 text-sm">{error}</p>}
-                        <form className="space-y-3 sm:space-y-4 md:space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
-                            <div>
-                                <label htmlFor="username" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
-                                <input type="text" id="username" placeholder="Your name" {...register('username', { required: 'Username is required' })} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
-                                {errors.username && <p className="text-red-500 text-sm mt-1">{errors.username.message}</p>}
-                            </div>
-                            <div>
-                                <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Your email</label>
-                                <input type="email" id="email" placeholder="name@company.com" {...register('email', { required: 'Email is required' })} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
-                                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
-                            </div>
-                            <div>
-                                <label htmlFor="password" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-                                <input type="password" id="password" placeholder="••••••••" {...register('password', { required: 'Password is required' })} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
-                                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
-                            </div>
-                            <div>
-                                <label htmlFor="confirmPassword" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm password</label>
-                                <input type="password" id="confirmPassword" placeholder="••••••••" {...register('confirmPassword', { required: 'Confirm your password' })} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
-                                {watch('confirmPassword') && watch('password') && watch('confirmPassword') !== watch('password') && (
-                                    <p className="text-red-500 text-sm mt-1">Passwords do not match</p>
-                                )}
-                            </div>
-                            <div className="flex items-start">
-                                <div className="flex items-center h-5">
-                                    <input id="terms" aria-describedby="terms" type="checkbox" {...register('terms', { required: 'Accept the terms' })} className="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-primary-600 dark:ring-offset-gray-800" />
-                                </div>
-                                <div className="ml-3 text-sm">
-                                    <label htmlFor="terms" className="font-light text-gray-500 dark:text-gray-300">I accept the <Link to="/terms" target="_blank" className="font-medium text-primary-600 hover:underline dark:text-primary-500">Terms and Conditions</Link></label>
-                                </div>
-                            </div>
-                            {errors.terms && <p className="text-red-500 text-sm mt-1">{errors.terms.message}</p>}
-                                            <button type="submit" disabled={loading} className="relative w-full inline-flex items-center justify-center p-0.5 mb-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-600 via-pink-500 to-purple-600 group-hover:from-purple-500 group-hover:via-pink-400 group-hover:to-purple-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-purple-300 dark:focus:ring-purple-800 disabled:opacity-70 shadow-lg shadow-purple-500/50">
-                                                <span className="relative w-full px-5 py-2.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-transparent group-hover:dark:bg-transparent text-center">
-                                                    {loading ? 'Creating...' : 'Create an account'}
-                                                </span>
-                                            </button>
-                            <p className="text-sm font-light text-gray-500 dark:text-gray-400">
-                                Already have an account? <Link to="/login" className="font-medium text-primary-600 hover:underline dark:text-primary-500">Login here</Link>
-                            </p>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-    )
+  return (
+    <AuthLayout
+      title="Create your account"
+      subtitle="Free forever. Start tracking your subscriptions in under a minute."
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-brand-lilac hover:text-brand-pink">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <AuthError message={error} />
+        <div>
+          <label htmlFor="name" className="label">Your name</label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            placeholder="e.g. Kathiravan"
+            className="input"
+            {...register('name', {
+              required: 'Enter your name',
+              minLength: { value: 2, message: 'Name looks too short' },
+            })}
+          />
+          {errors.name && <p className="field-error">{errors.name.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="email" className="label">Email</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            placeholder="you@example.com"
+            className="input"
+            {...register('email', {
+              required: 'Enter your email',
+              pattern: { value: /.+@.+\..+/, message: 'Enter a valid email address' },
+            })}
+          />
+          {errors.email && <p className="field-error">{errors.email.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="phone" className="label">
+            Phone number <span className="font-normal text-slate-500">(optional)</span>
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="+91 98765 43210"
+            className="input"
+            {...register('phone', {
+              validate: (v) =>
+                !v?.trim() ||
+                PHONE_PATTERN.test(v.trim()) ||
+                'Enter a valid phone number, e.g. +91 98765 43210',
+            })}
+          />
+          {errors.phone ? (
+            <p className="field-error">{errors.phone.message}</p>
+          ) : (
+            <p className="mt-1.5 text-xs text-slate-500">You can log in with this too.</p>
+          )}
+        </div>
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="new-password"
+          placeholder="At least 6 characters"
+          error={errors.password?.message}
+          {...register('password', {
+            required: 'Choose a password',
+            minLength: { value: 6, message: 'Password must be at least 6 characters' },
+          })}
+        />
+        <PasswordField
+          id="confirmPassword"
+          label="Confirm password"
+          autoComplete="new-password"
+          placeholder="Repeat your password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword', {
+            required: 'Confirm your password',
+            validate: (v) => v === watch('password') || 'Passwords do not match',
+          })}
+        />
+        <div>
+          <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-sm text-slate-400">
+            <input
+              id="terms"
+              type="checkbox"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#5227ff]"
+              {...register('terms', { required: 'Please accept the Terms and Conditions' })}
+            />
+            <span>
+              I accept the{' '}
+              <Link to="/terms" target="_blank" className="font-medium text-brand-lilac hover:text-brand-pink">
+                Terms and Conditions
+              </Link>
+            </span>
+          </label>
+          {errors.terms && <p className="field-error">{errors.terms.message}</p>}
+        </div>
+        <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base">
+          {loading && <Spinner className="h-4 w-4" />}
+          {loading ? 'Creating account…' : 'Create free account'}
+        </button>
+      </form>
+    </AuthLayout>
+  )
 }
-
-export default Signup

@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Navigate, Outlet } from 'react-router-dom'
 import { checkAuth, selectIsAuthenticated, selectIsChecking } from '../redux/authSlice'
+import { Background, Logo, Spinner } from './ui'
 
-const ProtectedRoute = () => {
+export default function ProtectedRoute() {
   const dispatch = useDispatch()
   const isAuthenticated = useSelector(selectIsAuthenticated)
   const isChecking = useSelector(selectIsChecking)
@@ -14,20 +15,16 @@ const ProtectedRoute = () => {
 
   if (isChecking) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-white"></div>
-          <p className="mt-4 text-gray-700 dark:text-gray-200">Checking authentication...</p>
+      <div className="relative grid min-h-dvh place-items-center">
+        <Background />
+        <div className="flex flex-col items-center gap-4" role="status" aria-label="Loading">
+          <Logo size={48} withText={false} to={null} />
+          <Spinner className="h-6 w-6 text-brand-lilac" />
         </div>
       </div>
     )
   }
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
+  if (!isAuthenticated) return <Navigate to="/login" replace />
   return <Outlet />
 }
-
-export default ProtectedRoute

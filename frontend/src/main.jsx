@@ -1,33 +1,44 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
-import "./index.css";
-import { RouterProvider } from "react-router-dom";
-import router from "./routes.jsx";
-import { Provider } from "react-redux";
-import { store } from "./redux/store.js";
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { RouterProvider } from 'react-router-dom'
+import { Provider } from 'react-redux'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import router from './routes.jsx'
+import { store } from './redux/store.js'
+import './index.css'
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Provider store={store}>
-      <RouterProvider router={router}>
-        <App />
-      </RouterProvider>
+      <RouterProvider router={router} />
       <ToastContainer
-        position="top-right"
+        position="top-center"
         autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={false}
+        hideProgressBar
+        newestOnTop
         closeOnClick
-        rtl={false}
         pauseOnFocusLoss
         draggable
         pauseOnHover
         theme="dark"
         style={{ zIndex: 99999 }}
+        toastStyle={{
+          background: '#12122b',
+          color: '#e2e8f0',
+          border: '1px solid rgba(255,255,255,0.12)',
+          borderRadius: '16px',
+        }}
       />
     </Provider>
-  </React.StrictMode>
-);
+  </React.StrictMode>,
+)
+
+// Installable PWA shell — production only, so dev never serves stale assets.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Offline support is a progressive enhancement; ignore failures.
+    })
+  })
+}

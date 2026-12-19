@@ -1,72 +1,39 @@
 import axios from 'axios'
 import { api_url } from './apiConfig'
 
-// Create axios instance with default config
 const axiosInstance = axios.create({
   baseURL: api_url,
-  withCredentials: true, // Always send cookies with requests
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
 })
 
-// Request interceptor - runs before every request
-axiosInstance.interceptors.request.use(
-  (config) => {
-    // Ensure credentials are always sent
-    config.withCredentials = true
-    
-    // Get token from localStorage and add to Authorization header
-    const token = localStorage.getItem('auth_token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    
-    console.log(`🚀 ${config.method.toUpperCase()} ${config.url}`)
-    return config
-  },
-  (error) => {
-    console.error('❌ Request error:', error)
-    return Promise.reject(error)
-  }
-)
+axiosInstance.interceptors.request.use((config) => {
+  config.withCredentials = true
+  const token = localStorage.getItem('auth_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
 
-// Response interceptor - runs after every response
+// Pages where a 401 is expected (bad credentials etc.) and must NOT trigger
+// a redirect — redirecting there is what caused login loops.
+const PUBLIC_PATHS = ['/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/']
+
 axiosInstance.interceptors.response.use(
-  (response) => {
-    console.log(`✅ ${response.config.method.toUpperCase()} ${response.config.url} - ${response.status}`)
-    return response
-  },
+  (response) => response,
   (error) => {
-    // Handle errors globally
-    if (error.response) {
-      console.error(`❌ ${error.response.status} - ${error.response.config.url}`)
-      
-      // Handle 401 Unauthorized - redirect to login
-      if (error.response.status === 401) {
-        console.warn('🔒 Unauthorized - Session expired or invalid')
-        // Clear local storage
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('auth_user')
-          localStorage.removeItem('auth_token') // Clear token too
-        }
-        // Redirect to login if not already there
-        if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/signup')) {
-          window.location.href = '/login'
-        }
+    if (error.response?.status === 401) {
+      const path = window.location.pathname
+      const isAuthAttempt = /\/auth\/(login|register|forgot-password|reset-password)/.test(
+        error.config?.url || '',
+      )
+      if (!isAuthAttempt && !PUBLIC_PATHS.includes(path)) {
+        localStorage.removeItem('auth_user')
+        localStorage.removeItem('auth_token')
+        window.location.href = '/login'
       }
-      
-      // Handle 403 Forbidden
-      if (error.response.status === 403) {
-        console.warn('🚫 Forbidden - Insufficient permissions')
-      }
-    } else if (error.request) {
-      console.error('❌ No response received:', error.request)
-    } else {
-      console.error('❌ Error:', error.message)
     }
     return Promise.reject(error)
-  }
+  },
 )
 
 export default axiosInstance

@@ -1,396 +1,613 @@
-import React from 'react'
-import { useEffect } from 'react'
-import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { deleteSubs, fetchSubs, selectError, selectLoading, selectSubs, updateSubs } from '../redux/subsSlice'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
-import { ExclamationTriangleIcon, PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline'
+import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
-import LiquidEther from './LiquidEther'
+import {
+  ArrowDownTrayIcon,
+  ArrowPathIcon,
+  BellAlertIcon,
+  CalendarDaysIcon,
+  ChartBarIcon,
+  MagnifyingGlassIcon,
+  PauseCircleIcon,
+  PencilSquareIcon,
+  PlayCircleIcon,
+  PlusIcon,
+  Squares2X2Icon,
+  TrashIcon,
+  XCircleIcon,
+} from '@heroicons/react/24/outline'
+import {
+  deleteSubs,
+  fetchSubs,
+  selectError,
+  selectLoaded,
+  selectLoading,
+  selectSubs,
+  updateSubs,
+} from '../redux/subsSlice'
+import { selectAuthUser } from '../redux/authSlice'
+import {
+  STATUS_META,
+  categoryColor,
+  daysUntil,
+  downloadCsv,
+  effectiveStatus,
+  formatDate,
+  formatMoney,
+  isCountedInSpend,
+  monthlyEquivalent,
+  nextRenewal,
+  yearlyEquivalent,
+} from '../lib/subscriptions'
+import SubscriptionForm, { formFromSub } from './SubscriptionForm'
+import { Badge, BrandAvatar, ConfirmDialog, EmptyState, Modal, Skeleton, StatCard } from './ui'
 
-const Dashboard = () => {
-    const dispatch = useDispatch()
-    const [search, setSearch] = useState('')
-    const subs = useSelector(selectSubs)
-    const loading = useSelector(selectLoading)
-    const [isEditOpen, setIsEditOpen] = useState(false)
-    const [selectedSub, setSelectedSub] = useState(null)
-    const [editForm, setEditForm] = useState({ name: '', category: '', price: '', billingCycle: '' })
-    const [isDeleteOpen, setIsDeleteOpen] = useState(false)
-    const [toDelete, setToDelete] = useState(null)
-    
-    // Search function
-    const searchSubscriptions = (subscriptions, searchTerm) => {
-        if (!searchTerm.trim()) return subscriptions
-        
-        const term = searchTerm.toLowerCase()
-        return subscriptions.filter(sub => 
-            sub.name.toLowerCase().includes(term) ||
-            sub.category.toLowerCase().includes(term) ||
-            sub.billingCycle.toLowerCase().includes(term) ||
-            (sub.notes && sub.notes.toLowerCase().includes(term)) ||
-            sub.price.toString().includes(term)
-        )
+const SORTS = [
+  { value: 'renewal', label: 'Renewal date' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'name', label: 'Name A–Z' },
+]
+
+function renewalBadge(sub) {
+  const { date, overdueDays } = nextRenewal(sub)
+  if (!date) return null
+  if (overdueDays > 0) {
+    return {
+      text: overdueDays === 1 ? 'Overdue by 1 day' : `Overdue by ${overdueDays} days`,
+      classes: 'bg-rose-400/10 text-rose-300 ring-rose-400/40',
     }
-    
-    // Filter subscriptions based on search term
-    const filteredSubs = searchSubscriptions(subs, search)
-    
-    useEffect(() => {
-        dispatch(fetchSubs())
-    }, [])
-
-    const formatDate = (value) => {
-        if (!value) return 'N/A'
-        const d = new Date(value)
-        if (Number.isNaN(d.getTime())) return String(value)
-        // YYYY-MM-DD
-        return d.toISOString().slice(0, 10)
-    }
-
-    if (loading) return <p className="text-center py-8 text-gray-700 dark:text-gray-200">Loading...</p>
-
-    const openEdit = (sub) => {
-        setSelectedSub(sub)
-        setEditForm({
-            name: sub.name || '',
-            category: sub.category || '',
-            price: sub.price || '',
-            billingCycle: sub.billingCycle || '',
-        })
-        setIsEditOpen(true)
-    }
-    const closeEdit = () => {
-        setIsEditOpen(false)
-        setSelectedSub(null)
-    }
-
-    const onChangeEdit = (e) => {
-        const { name, value } = e.target
-        setEditForm(prev => ({ ...prev, [name]: value }))
-    }
-
-    const onSaveEdit = async () => {
-        if (!selectedSub) return
-        const action = await dispatch(updateSubs({ id: selectedSub.id, subData: editForm }))
-        if (updateSubs.fulfilled.match(action)) {
-            toast.success('Subscription updated successfully!', {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-            closeEdit()
-        } else {
-            toast.error('Failed to update subscription. Please try again.', {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-        }
-    }
-
-    const openDelete = (sub) => {
-        setToDelete(sub)
-        setIsDeleteOpen(true)
-    }
-
-    const closeDelete = () => {
-        setIsDeleteOpen(false)
-        setToDelete(null)
-    }
-
-    const confirmDelete = async () => {
-        if (!toDelete) return
-        const action = await dispatch(deleteSubs(toDelete.id))
-        if (deleteSubs.fulfilled.match(action)) {
-            toast.success(`"${toDelete.name}" deleted successfully!`, {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-            closeDelete()
-        } else {
-            toast.error('Failed to delete subscription. Please try again.', {
-                position: 'top-right',
-                autoClose: 3000,
-            })
-        }
-    }
-
-    return (
-        <>
-            <section className="relative h-screen overflow-hidden">
-                <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 h-full overflow-y-auto z-10">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Dashboard</h1>
-
-                    <div className="mb-4 rounded-lg bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-md">
-                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-4">
-                            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-                                <label htmlFor="table-search-subscriptions" className="sr-only">Search</label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-                                        <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                                            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
-                                        </svg>
-                                    </div>
-                                    <input
-                                        type="text"
-                                        id="table-search-subscriptions"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        disabled={isEditOpen || isDeleteOpen}
-                                        className="block pb-2 pt-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        placeholder="Search name, category, billing cycle, notes, or price..."
-                                    />
-                                </div>
-                                {search && (
-                                    <div className="text-sm text-gray-600 dark:text-gray-400">
-                                        Showing {filteredSubs.length} of {subs.length} subscriptions
-                                        {search && (
-                                            <button
-                                                onClick={() => setSearch('')}
-                                                className="ml-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                                            >
-                                                Clear
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="relative overflow-x-auto rounded-lg bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-md max-h-[calc(100vh-200px)]">
-                        <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                            <thead className="text-xs text-gray-700 uppercase bg-gray-50/50 dark:bg-gray-700/50 dark:text-gray-400">
-                                <tr>
-                                    <th scope="col" className="px-6 py-3">
-                                        Subscription Name
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Category
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Price
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Billing Cycle
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Next Billing Date
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Notes
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Active
-                                    </th>
-                                    <th scope="col" className="px-6 py-3">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {subs.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="8" className="px-6 py-4 text-center text-gray-900 dark:text-white">
-                                            No subscriptions found.
-                                        </td>
-                                    </tr>
-                                ) : filteredSubs.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="8" className="px-6 py-4 text-center text-gray-900 dark:text-white">
-                                            No subscriptions found for "{search}".
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    filteredSubs.map((sub) => (
-                                        <tr key={sub.id} className="bg-transparent border-b dark:border-gray-700 border-gray-200 hover:bg-white/20 dark:hover:bg-gray-600/30">
-                                            <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{sub.name}</td>
-                                            <td className="px-6 py-4">{sub.category}</td>
-                                            <td className="px-6 py-4">${sub.price}</td>
-                                            <td className="px-6 py-4">{sub.billingCycle}</td>
-                                            <td className="px-6 py-4">{formatDate(sub.nextBillingDate)}</td>
-                                            <td className="px-6 py-4">{sub.notes || '-'}</td>
-                                            <td className="px-6 py-4">{sub.isActive ? 'Yes' : 'No'}</td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center gap-2">
-                                                    <button 
-                                                        type="button" 
-                                                        onClick={() => openEdit(sub)} 
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 dark:text-blue-400 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 rounded-lg transition-colors"
-                                                        title="Edit Subscription"
-                                                    >
-                                                        <PencilSquareIcon className="w-4 h-4" />
-                                                        Edit
-                                                    </button>
-                                                    <button 
-                                                        type="button" 
-                                                        onClick={() => openDelete(sub)} 
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-lg transition-colors"
-                                                        title="Delete Subscription"
-                                                    >
-                                                        <TrashIcon className="w-4 h-4" />
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-
-
-                            </tbody>
-                        </table>
-                        {/* Edit Subscription Modal */}
-                        <Dialog open={isEditOpen} onClose={setIsEditOpen} className="relative z-[9999]">
-                            <DialogBackdrop
-                                transition
-                                className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
-                            />
-                            <div className="fixed inset-0 z-[9999] w-screen overflow-y-auto">
-                                <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                                    <DialogPanel
-                                        transition
-                                        className="relative transform overflow-hidden rounded-lg bg-gray-800 text-left shadow-xl outline -outline-offset-1 outline-white/10 transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-2xl data-closed:sm:translate-y-0 data-closed:sm:scale-95"
-                                    >
-                                        <div className="bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                                            <div className="sm:flex sm:items-start">
-                                                <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                                                    <DialogTitle as="h3" className="text-xl font-semibold text-white mb-6">
-                                                        Edit Subscription
-                                                    </DialogTitle>
-                                                    <div className="mt-4">
-                                                        <div className="grid grid-cols-6 gap-6">
-                                                            <div className="col-span-6 sm:col-span-3">
-                                                                <label className="block mb-2 text-sm font-medium text-white">Subscription Name</label>
-                                                                <input 
-                                                                    name="name" 
-                                                                    type="text" 
-                                                                    value={editForm.name} 
-                                                                    onChange={onChangeEdit} 
-                                                                    className="shadow-sm bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" 
-                                                                />
-                                                            </div>
-                                                            <div className="col-span-6 sm:col-span-3">
-                                                                <label className="block mb-2 text-sm font-medium text-white">Category</label>
-                                                                <select 
-                                                                    name="category" 
-                                                                    value={editForm.category} 
-                                                                    onChange={onChangeEdit} 
-                                                                    className="shadow-sm bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                                                                >
-                                                                    <option value="">Select category</option>
-                                                                    <option value="Music">Music</option>
-                                                                    <option value="OTT">OTT</option>
-                                                                    <option value="Shopping Sites">Shopping Sites</option>
-                                                                    <option value="Clubs">Clubs</option>
-                                                                </select>
-                                                            </div>
-                                                            <div className="col-span-6 sm:col-span-3">
-                                                                <label className="block mb-2 text-sm font-medium text-white">Price</label>
-                                                                <input 
-                                                                    name="price" 
-                                                                    type="number" 
-                                                                    step="0.01" 
-                                                                    value={editForm.price} 
-                                                                    onChange={onChangeEdit} 
-                                                                    className="shadow-sm bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" 
-                                                                />
-                                                            </div>
-                                                            <div className="col-span-6 sm:col-span-3">
-                                                                <label className="block mb-2 text-sm font-medium text-white">Billing Cycle</label>
-                                                                <select 
-                                                                    name="billingCycle" 
-                                                                    value={editForm.billingCycle} 
-                                                                    onChange={onChangeEdit} 
-                                                                    className="shadow-sm bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                                                                >
-                                                                    <option value="">Select billing cycle</option>
-                                                                    <option value="Weekly">Weekly</option>
-                                                                    <option value="Monthly">Monthly</option>
-                                                                    <option value="Yearly">Yearly</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="bg-gray-700/25 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-                                            <button
-                                                type="button"
-                                                onClick={onSaveEdit}
-                                                className="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 sm:ml-3 sm:w-auto"
-                                            >
-                                                Save Changes
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={closeEdit}
-                                                className="mt-3 inline-flex w-full justify-center rounded-md bg-white/10 px-3 py-2 text-sm font-semibold text-white inset-ring inset-ring-white/5 hover:bg-white/20 sm:mt-0 sm:w-auto"
-                                            >
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </DialogPanel>
-                                </div>
-                            </div>
-                        </Dialog>
-                    </div>
-                    {/* Delete Confirmation Modal */}
-                    <Dialog open={isDeleteOpen} onClose={setIsDeleteOpen} className="relative z-[9999]">
-                        <DialogBackdrop
-                            transition
-                            className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
-                        />
-                        <div className="fixed inset-0 z-[9999] w-screen overflow-y-auto">
-                            <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                                <DialogPanel
-                                    transition
-                                    className="relative transform overflow-hidden rounded-lg bg-gray-800 text-left shadow-xl outline -outline-offset-1 outline-white/10 transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95"
-                                >
-                                    <div className="bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                                        <div className="sm:flex sm:items-start">
-                                            <div className="mx-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-red-500/10 sm:mx-0 sm:size-10">
-                                                <ExclamationTriangleIcon aria-hidden="true" className="size-6 text-red-400" />
-                                            </div>
-                                            <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                                                <DialogTitle as="h3" className="text-base font-semibold text-white">
-                                                    Delete subscription
-                                                </DialogTitle>
-                                                <div className="mt-2">
-                                                    <p className="text-sm text-gray-400">
-                                                        Are you sure you want to delete
-                                                        {` "${toDelete?.name || ''}"`}? This action cannot be undone.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="bg-gray-700/25 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-                                        <button
-                                            type="button"
-                                            onClick={confirmDelete}
-                                            className="inline-flex w-full justify-center rounded-md bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-400 sm:ml-3 sm:w-auto"
-                                        >
-                                            Delete
-                                        </button>
-                                        <button
-                                            type="button"
-                                            data-autofocus
-                                            onClick={closeDelete}
-                                            className="mt-3 inline-flex w-full justify-center rounded-md bg-white/10 px-3 py-2 text-sm font-semibold text-white inset-ring inset-ring-white/5 hover:bg-white/20 sm:mt-0 sm:w-auto"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </DialogPanel>
-                            </div>
-                        </div>
-                    </Dialog>
-                </div>
-            </section>
-        </>
-    )
+  }
+  const days = daysUntil(date)
+  if (days === 0) return { text: 'Renews today', classes: 'bg-rose-400/10 text-rose-300 ring-rose-400/40' }
+  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-400/10 text-amber-300 ring-amber-400/40' }
+  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-400/10 text-amber-300 ring-amber-400/40' }
+  return { text: `Renews in ${days} days`, classes: 'bg-white/[0.06] text-slate-300 ring-white/15' }
 }
 
-export default Dashboard
+function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
+  const status = effectiveStatus(sub)
+  const meta = STATUS_META[status]
+  const badge = isCountedInSpend(sub) ? renewalBadge(sub) : null
+  const { date: renewalDate } = nextRenewal(sub)
+  const trialDays = sub.isTrial || status === 'trial' ? daysUntil(sub.trialEndsAt) : null
+
+  return (
+    <article className="glass glass-hover flex flex-col p-5 animate-fade-up">
+      <div className="flex items-start gap-3">
+        <BrandAvatar sub={sub} size={52} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-semibold text-white">{sub.name}</h3>
+          <p className="truncate text-sm text-slate-400">{sub.category}</p>
+        </div>
+        <Badge classes={meta.classes}>{meta.label}</Badge>
+      </div>
+
+      <div className="mt-4 flex items-end justify-between gap-3">
+        <p className="text-xl font-bold text-white">
+          {formatMoney(sub.price, sub.currency)}
+          <span className="text-sm font-normal text-slate-500">
+            /{String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}
+          </span>
+        </p>
+        {sub.billingCycle !== 'Monthly' && (
+          <p className="text-right text-xs text-slate-500">
+            ≈ {formatMoney(monthlyEquivalent(sub), sub.currency)}/month
+          </p>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
+        {renewalDate && (
+          <span className="inline-flex items-center gap-1 text-slate-400">
+            <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            {formatDate(renewalDate)}
+          </span>
+        )}
+        {trialDays !== null && trialDays !== undefined && (
+          <Badge classes="bg-sky-400/10 text-sky-300 ring-sky-400/30">
+            {trialDays < 0
+              ? 'Trial ended'
+              : trialDays === 0
+                ? 'Trial ends today'
+                : `Trial ends in ${trialDays}d`}
+          </Badge>
+        )}
+        {sub.paymentMethod && <span className="text-slate-500">{sub.paymentMethod}</span>}
+      </div>
+
+      {sub.notes && <p className="mt-3 line-clamp-2 text-sm text-slate-500">{sub.notes}</p>}
+
+      <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.06] pt-4">
+        <button type="button" onClick={() => onEdit(sub)} className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm">
+          <PencilSquareIcon className="h-4 w-4" aria-hidden="true" /> Edit
+        </button>
+        {status === 'paused' || status === 'cancelled' ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onStatusChange(sub, 'active')}
+            className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm"
+          >
+            <PlayCircleIcon className="h-4 w-4" aria-hidden="true" /> Resume
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onStatusChange(sub, 'paused')}
+            className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm"
+          >
+            <PauseCircleIcon className="h-4 w-4" aria-hidden="true" /> Pause
+          </button>
+        )}
+        {status !== 'cancelled' && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onStatusChange(sub, 'cancelled')}
+            className="btn-ghost min-h-[40px] px-3 py-2 text-sm"
+            aria-label={`Cancel ${sub.name}`}
+            title="Mark as cancelled"
+          >
+            <XCircleIcon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onDelete(sub)}
+          className="btn-ghost min-h-[40px] px-3 py-2 text-sm text-rose-300 hover:bg-rose-400/10"
+          aria-label={`Delete ${sub.name}`}
+          title="Delete"
+        >
+          <TrashIcon className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export default function Dashboard() {
+  const dispatch = useDispatch()
+  const subs = useSelector(selectSubs)
+  const loading = useSelector(selectLoading)
+  const loaded = useSelector(selectLoaded)
+  const error = useSelector(selectError)
+  const user = useSelector(selectAuthUser)
+
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [sort, setSort] = useState('renewal')
+  const [editing, setEditing] = useState(null)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [deleting, setDeleting] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+
+  useEffect(() => {
+    dispatch(fetchSubs())
+  }, [dispatch])
+
+  const firstName = (user?.name || user?.email?.split('@')[0] || 'there').split(' ')[0]
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+
+  const stats = useMemo(() => {
+    const counted = subs.filter(isCountedInSpend)
+    // Totals are grouped by currency; headline uses the dominant currency.
+    const byCurrency = {}
+    counted.forEach((s) => {
+      const cur = s.currency || 'INR'
+      byCurrency[cur] = (byCurrency[cur] || 0) + monthlyEquivalent(s)
+    })
+    const [currency = 'INR', monthly = 0] =
+      Object.entries(byCurrency).sort((a, b) => b[1] - a[1])[0] || []
+    const yearly = counted
+      .filter((s) => (s.currency || 'INR') === currency)
+      .reduce((sum, s) => sum + yearlyEquivalent(s), 0)
+    const dueSoon = counted.filter((s) => {
+      const { date, overdueDays } = nextRenewal(s)
+      if (overdueDays > 0) return true
+      const d = daysUntil(date)
+      return d !== null && d <= 7
+    })
+    return { currency, monthly, yearly, activeCount: counted.length, dueSoon }
+  }, [subs])
+
+  const upcoming = useMemo(
+    () =>
+      subs
+        .filter(isCountedInSpend)
+        .map((s) => ({ sub: s, ...nextRenewal(s) }))
+        .filter((x) => x.date)
+        .sort((a, b) => (b.overdueDays - a.overdueDays) || (a.date - b.date))
+        .slice(0, 6),
+    [subs],
+  )
+
+  const categoryBreakdown = useMemo(() => {
+    const totals = {}
+    subs.filter(isCountedInSpend).forEach((s) => {
+      if ((s.currency || 'INR') !== stats.currency) return
+      totals[s.category || 'Other'] =
+        (totals[s.category || 'Other'] || 0) + monthlyEquivalent(s)
+    })
+    return Object.entries(totals)
+      .map(([name, amount]) => ({ name, amount }))
+      .sort((a, b) => b.amount - a.amount)
+  }, [subs, stats.currency])
+
+  const categoriesPresent = useMemo(
+    () => [...new Set(subs.map((s) => s.category).filter(Boolean))].sort(),
+    [subs],
+  )
+
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    const filtered = subs.filter((s) => {
+      if (category !== 'all' && s.category !== category) return false
+      if (statusFilter !== 'all' && effectiveStatus(s) !== statusFilter) return false
+      if (!term) return true
+      return [s.name, s.category, s.billingCycle, s.notes, s.paymentMethod]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(term))
+    })
+    const byRenewal = (a, b) => {
+      const da = nextRenewal(a).date?.getTime() ?? Infinity
+      const db = nextRenewal(b).date?.getTime() ?? Infinity
+      return da - db
+    }
+    return [...filtered].sort((a, b) => {
+      if (sort === 'price-desc') return monthlyEquivalent(b) - monthlyEquivalent(a)
+      if (sort === 'price-asc') return monthlyEquivalent(a) - monthlyEquivalent(b)
+      if (sort === 'name') return String(a.name).localeCompare(String(b.name))
+      return byRenewal(a, b)
+    })
+  }, [subs, search, category, statusFilter, sort])
+
+  const changeStatus = async (sub, status) => {
+    setBusyId(sub.id)
+    const action = await dispatch(
+      updateSubs({
+        id: sub.id,
+        subData: { status, isActive: status === 'active' || status === 'trial' },
+      }),
+    )
+    setBusyId(null)
+    if (updateSubs.fulfilled.match(action)) {
+      toast.success(
+        status === 'paused'
+          ? `${sub.name} paused — it no longer counts toward your spend.`
+          : status === 'cancelled'
+            ? `${sub.name} marked as cancelled.`
+            : `${sub.name} is active again.`,
+      )
+    } else {
+      toast.error(action.payload?.message || `Could not update ${sub.name}.`)
+    }
+  }
+
+  const saveEdit = async (payload) => {
+    setSavingEdit(true)
+    const action = await dispatch(updateSubs({ id: editing.id, subData: payload }))
+    setSavingEdit(false)
+    if (updateSubs.fulfilled.match(action)) {
+      toast.success(`${payload.name} updated.`)
+      setEditing(null)
+      return true
+    }
+    toast.error(action.payload?.message || 'Could not save changes. Please try again.')
+    return false
+  }
+
+  const confirmDelete = async () => {
+    if (!deleting) return
+    setBusyId(deleting.id)
+    const action = await dispatch(deleteSubs(deleting.id))
+    setBusyId(null)
+    if (deleteSubs.fulfilled.match(action)) {
+      toast.success(`${deleting.name} deleted.`)
+      setDeleting(null)
+    } else {
+      toast.error(action.payload?.message || 'Could not delete. Please try again.')
+    }
+  }
+
+  const initialLoading = loading && !loaded
+
+  return (
+    <div className="animate-fade-up">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            {greeting}, <span className="gradient-text">{firstName}</span>
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            {subs.length === 0
+              ? 'Add your first subscription to see your spending at a glance.'
+              : `You are tracking ${subs.length} subscription${subs.length === 1 ? '' : 's'}.`}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          {subs.length > 0 && (
+            <button type="button" onClick={() => downloadCsv(subs)} className="btn-ghost">
+              <ArrowDownTrayIcon className="h-5 w-5" aria-hidden="true" />
+              <span className="hidden sm:inline">Export CSV</span>
+              <span className="sm:hidden">CSV</span>
+            </button>
+          )}
+          <Link to="/dashboard/addSubs" className="btn-primary">
+            <PlusIcon className="h-5 w-5" aria-hidden="true" /> Add subscription
+          </Link>
+        </div>
+      </div>
+
+      {initialLoading ? (
+        <div className="mt-8 space-y-4" role="status" aria-label="Loading subscriptions">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-52" />)}
+          </div>
+        </div>
+      ) : error && !loaded ? (
+        <div className="mt-8">
+          <EmptyState
+            icon={ArrowPathIcon}
+            title="Couldn’t load your subscriptions"
+            message={`${error} The server can take a few seconds to wake up — please try again.`}
+            action={
+              <button type="button" onClick={() => dispatch(fetchSubs())} className="btn-primary">
+                <ArrowPathIcon className="h-5 w-5" aria-hidden="true" /> Try again
+              </button>
+            }
+          />
+        </div>
+      ) : subs.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState
+            icon={Squares2X2Icon}
+            title="No subscriptions yet"
+            message="Add Netflix, Spotify, your gym — anything that bills you regularly — and we’ll keep track of the renewals and the real monthly cost."
+            action={
+              <Link to="/dashboard/addSubs" className="btn-primary px-6 py-3">
+                <PlusIcon className="h-5 w-5" aria-hidden="true" /> Add your first subscription
+              </Link>
+            }
+          />
+        </div>
+      ) : (
+        <>
+          <section className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Spending summary">
+            <StatCard
+              icon={ChartBarIcon}
+              label="Monthly spend"
+              value={formatMoney(Math.round(stats.monthly), stats.currency)}
+              sub="Across active plans"
+            />
+            <StatCard
+              icon={CalendarDaysIcon}
+              label="Yearly spend"
+              value={formatMoney(Math.round(stats.yearly), stats.currency)}
+              sub="If nothing changes"
+              accent="text-fuchsia-300 bg-fuchsia-400/10"
+            />
+            <StatCard
+              icon={Squares2X2Icon}
+              label="Active"
+              value={stats.activeCount}
+              sub={`${subs.length} tracked in total`}
+              accent="text-emerald-300 bg-emerald-400/10"
+            />
+            <StatCard
+              icon={BellAlertIcon}
+              label="Due in 7 days"
+              value={stats.dueSoon.length}
+              sub={
+                stats.dueSoon.length
+                  ? stats.dueSoon.map((s) => s.name).slice(0, 2).join(', ') +
+                    (stats.dueSoon.length > 2 ? ` +${stats.dueSoon.length - 2} more` : '')
+                  : 'Nothing due soon'
+              }
+              accent="text-amber-300 bg-amber-400/10"
+            />
+          </section>
+
+          {upcoming.length > 0 && (
+            <section className="mt-8" aria-labelledby="upcoming-heading">
+              <h2 id="upcoming-heading" className="text-lg font-semibold text-white">
+                Upcoming renewals
+              </h2>
+              <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
+                {upcoming.map(({ sub, date, overdueDays }) => {
+                  const badge = renewalBadge(sub)
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setEditing(sub)}
+                      className={`glass glass-hover w-56 shrink-0 p-4 text-left ${overdueDays > 0 ? 'border-rose-400/40' : ''}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <BrandAvatar sub={sub} size={40} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-white">{sub.name}</p>
+                          <p className="text-xs text-slate-400">{formatDate(date)}</p>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <p className="font-bold text-white">{formatMoney(sub.price, sub.currency)}</p>
+                        {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
+          {categoryBreakdown.length > 0 && (
+            <section className="glass mt-6 p-5 sm:p-6" aria-labelledby="breakdown-heading">
+              <h2 id="breakdown-heading" className="font-semibold text-white">
+                Where the money goes
+                <span className="ml-2 text-sm font-normal text-slate-500">per month</span>
+              </h2>
+              <div className="mt-4 space-y-3.5">
+                {categoryBreakdown.map(({ name, amount }) => (
+                  <div key={name}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="truncate text-slate-300">{name}</span>
+                      <span className="font-medium text-white">
+                        {formatMoney(Math.round(amount), stats.currency)}
+                        <span className="ml-1.5 text-xs text-slate-500">
+                          {stats.monthly ? Math.round((amount / stats.monthly) * 100) : 0}%
+                        </span>
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${stats.monthly ? Math.max(3, (amount / stats.monthly) * 100) : 0}%`,
+                          background: categoryColor(name),
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-10" aria-labelledby="all-heading">
+            <h2 id="all-heading" className="text-lg font-semibold text-white">
+              All subscriptions
+              <span className="ml-2 text-sm font-normal text-slate-500">
+                Showing {visible.length} of {subs.length}
+              </span>
+            </h2>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
+              <div className="relative">
+                <MagnifyingGlassIcon
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search name, category, notes…"
+                  aria-label="Search subscriptions"
+                  className="input pl-11"
+                />
+              </div>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                aria-label="Filter by category"
+                className="input sm:w-44"
+              >
+                <option value="all">All categories</option>
+                {categoriesPresent.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                aria-label="Filter by status"
+                className="input sm:w-40"
+              >
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="trial">Free trial</option>
+                <option value="paused">Paused</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                aria-label="Sort subscriptions"
+                className="input sm:w-48"
+              >
+                {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+            </div>
+
+            {visible.length === 0 ? (
+              <div className="mt-6">
+                <EmptyState
+                  icon={MagnifyingGlassIcon}
+                  title="Nothing matches those filters"
+                  message="Try a different search, or clear the filters to see everything again."
+                  action={
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      onClick={() => {
+                        setSearch('')
+                        setCategory('all')
+                        setStatusFilter('all')
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  }
+                />
+              </div>
+            ) : (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {visible.map((sub) => (
+                  <SubscriptionCard
+                    key={sub.id}
+                    sub={sub}
+                    busy={busyId === sub.id}
+                    onEdit={setEditing}
+                    onDelete={setDeleting}
+                    onStatusChange={changeStatus}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      <Modal
+        open={Boolean(editing)}
+        onClose={() => !savingEdit && setEditing(null)}
+        title={editing ? `Edit ${editing.name}` : 'Edit subscription'}
+        wide
+      >
+        {editing && (
+          <SubscriptionForm
+            key={editing.id}
+            initial={formFromSub(editing)}
+            submitLabel="Save changes"
+            submitting={savingEdit}
+            onSubmit={saveEdit}
+            onCancel={() => setEditing(null)}
+          />
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={confirmDelete}
+        title="Delete subscription?"
+        message={
+          deleting
+            ? `“${deleting.name}” will be removed from your list permanently. This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete"
+        danger
+        loading={Boolean(deleting && busyId === deleting.id)}
+      />
+    </div>
+  )
+}
