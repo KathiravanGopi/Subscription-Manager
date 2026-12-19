@@ -21,13 +21,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="dark"
+        theme="light"
         style={{ zIndex: 99999 }}
         toastStyle={{
-          background: '#12122b',
-          color: '#e2e8f0',
-          border: '1px solid rgba(255,255,255,0.12)',
-          borderRadius: '16px',
+          background: '#171717',
+          color: '#fafafa',
+          border: '1px solid #262626',
+          borderRadius: '8px',
         }}
       />
     </Provider>

@@ -42,7 +42,7 @@ export default function ResetPassword() {
       footer={
         <>
           Need a fresh link?{' '}
-          <Link to="/forgot-password" className="font-semibold text-brand-lilac hover:text-brand-pink">
+          <Link to="/forgot-password" className="font-semibold text-accent-700 hover:text-accent-700">
             Request one
           </Link>
         </>
@@ -50,10 +50,10 @@ export default function ResetPassword() {
     >
       {!token ? (
         <div className="text-center" role="alert">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-400/10 text-amber-300">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-lg bg-amber-50 text-amber-800">
             <ExclamationTriangleIcon className="h-7 w-7" aria-hidden="true" />
           </span>
-          <p className="mt-4 text-sm leading-relaxed text-slate-300">
+          <p className="mt-4 text-sm leading-relaxed text-neutral-700">
             This page needs the reset link from your email. Open that link, or request
             a new one below.
           </p>

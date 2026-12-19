@@ -7,7 +7,7 @@ export const CATEGORIES = [
   { value: 'Music', label: 'Music', color: '#1db954' },
   { value: 'Shopping', label: 'Shopping', color: '#f59e0b' },
   { value: 'Shopping Sites', label: 'Shopping Sites', color: '#f59e0b' },
-  { value: 'Software', label: 'Software', color: '#5227ff' },
+  { value: 'Software', label: 'Software', color: '#475569' },
   { value: 'Cloud & Storage', label: 'Cloud & Storage', color: '#0ea5e9' },
   { value: 'Fitness', label: 'Fitness', color: '#22c55e' },
   { value: 'Food', label: 'Food', color: '#f97316' },
@@ -15,7 +15,7 @@ export const CATEGORIES = [
   { value: 'Education', label: 'Education', color: '#06b6d4' },
   { value: 'Finance', label: 'Finance', color: '#10b981' },
   { value: 'Clubs', label: 'Clubs', color: '#ec4899' },
-  { value: 'Other', label: 'Other', color: '#8b5cf6' },
+  { value: 'Other', label: 'Other', color: '#737373' },
 ]
 
 // Categories offered in forms (legacy OTT / Shopping Sites values stay valid
@@ -25,17 +25,17 @@ export const FORM_CATEGORIES = CATEGORIES.filter(
 )
 
 export const categoryColor = (category) =>
-  CATEGORIES.find((c) => c.value === category)?.color || '#8b5cf6'
+  CATEGORIES.find((c) => c.value === category)?.color || '#737373'
 
 export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
 export const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly']
 export const STATUSES = ['active', 'trial', 'paused', 'cancelled']
 
 export const STATUS_META = {
-  active: { label: 'Active', classes: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/30' },
-  trial: { label: 'Trial', classes: 'bg-sky-400/10 text-sky-300 ring-sky-400/30' },
-  paused: { label: 'Paused', classes: 'bg-amber-400/10 text-amber-300 ring-amber-400/30' },
-  cancelled: { label: 'Cancelled', classes: 'bg-rose-400/10 text-rose-300 ring-rose-400/30' },
+  active: { label: 'Active', classes: 'bg-accent-50 text-accent-800 ring-accent-200' },
+  trial: { label: 'Trial', classes: 'bg-neutral-100 text-neutral-700 ring-neutral-200' },
+  paused: { label: 'Paused', classes: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  cancelled: { label: 'Cancelled', classes: 'bg-red-50 text-red-700 ring-red-200' },
 }
 
 /** Effective status, deriving from legacy isActive / isTrial when needed. */

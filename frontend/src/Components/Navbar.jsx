@@ -44,8 +44,8 @@ export default function Navbar() {
       <Background />
 
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 pt-safe backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white pt-safe">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Logo to="/dashboard/view-subs" />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {TABS.map(({ to, label, icon: Icon }) => (
@@ -55,8 +55,8 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   `inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-brand/20 text-white ring-1 ring-inset ring-brand-light/40'
-                      : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-neutral-100 text-neutral-900'
+                      : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
                   }`
                 }
               >
@@ -67,16 +67,16 @@ export default function Navbar() {
           </nav>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="max-w-[10rem] truncate text-sm font-semibold text-white">{username}</p>
+              <p className="max-w-[10rem] truncate text-sm font-semibold text-neutral-900">{username}</p>
               {user?.email && (
-                <p className="max-w-[10rem] truncate text-xs text-slate-500">{user.email}</p>
+                <p className="max-w-[10rem] truncate text-xs text-neutral-500">{user.email}</p>
               )}
             </div>
             <Avatar name={username} size={40} />
             <button
               type="button"
               onClick={() => setLogoutOpen(true)}
-              className="hidden min-h-[40px] items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white md:inline-flex"
+              className="hidden min-h-[40px] items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 md:inline-flex"
             >
               <ArrowRightStartOnRectangleIcon className="h-5 w-5" aria-hidden="true" />
               Sign out
@@ -85,14 +85,14 @@ export default function Navbar() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-tabbar pt-6 sm:px-6 sm:pt-8">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-tabbar pt-6 sm:px-6 sm:pt-8">
         <Outlet />
       </main>
 
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-900/85 pb-safe backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white pb-safe md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-4">
           {TABS.map(({ to, label, icon: Icon, activeIcon: ActiveIcon }) => (
@@ -101,7 +101,7 @@ export default function Navbar() {
               to={to}
               className={({ isActive }) =>
                 `flex min-h-[56px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition ${
-                  isActive ? 'text-brand-pink' : 'text-slate-400'
+                  isActive ? 'text-accent-700' : 'text-neutral-500'
                 }`
               }
             >
@@ -119,7 +119,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setLogoutOpen(true)}
-            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-slate-400 transition"
+            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-neutral-600 transition"
           >
             <ArrowRightStartOnRectangleIcon className="h-6 w-6" aria-hidden="true" />
             Sign out

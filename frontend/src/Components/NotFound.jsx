@@ -6,13 +6,13 @@ export default function NotFound() {
   return (
     <div className="relative grid min-h-dvh place-items-center px-4 py-12">
       <Background />
-      <div className="glass w-full max-w-md p-8 text-center animate-fade-up">
+      <div className="card w-full max-w-md p-8 text-center ">
         <div className="flex justify-center">
           <Logo size={48} withText={false} to={null} />
         </div>
-        <p className="gradient-text mt-6 text-6xl font-bold tracking-tight">404</p>
-        <h1 className="mt-2 text-xl font-semibold text-white">This page doesn’t exist</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+        <p className=" mt-6 text-6xl font-bold tracking-tight">404</p>
+        <h1 className="mt-2 text-xl font-semibold text-neutral-900">This page doesn’t exist</h1>
+        <p className="mt-2 text-sm leading-relaxed text-neutral-600">
           The link may be old, or the page may have moved. Your subscriptions are
           still right where you left them.
         </p>

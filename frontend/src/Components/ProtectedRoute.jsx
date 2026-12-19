@@ -19,7 +19,7 @@ export default function ProtectedRoute() {
         <Background />
         <div className="flex flex-col items-center gap-4" role="status" aria-label="Loading">
           <Logo size={48} withText={false} to={null} />
-          <Spinner className="h-6 w-6 text-brand-lilac" />
+          <Spinner className="h-6 w-6 text-accent-700" />
         </div>
       </div>
     )

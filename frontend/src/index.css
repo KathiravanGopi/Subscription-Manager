@@ -1,141 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  color-scheme: dark;
-  --brand: #5227ff;
-  --brand-pink: #ff9ffc;
+:root { color-scheme: light; --accent:#0e6b4a; }
+body { @apply bg-neutral-50 text-neutral-900 antialiased; font-family:theme(fontFamily.sans); min-height:100dvh; overflow-x:hidden; -webkit-tap-highlight-color:transparent; text-rendering:optimizeLegibility; }
+#root{min-height:100dvh}
+.pt-safe{padding-top:env(safe-area-inset-top)} .pb-safe{padding-bottom:env(safe-area-inset-bottom)}
+.px-safe{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+.pb-tabbar{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+@media(min-width:768px){.pb-tabbar{padding-bottom:3rem}}
+::selection{background:#d7ebe0;color:#0a573c}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.money{font-variant-numeric:tabular-nums}
+@layer components{
+ .card{@apply rounded-xl border border-neutral-200 bg-white shadow-card;}
+ .btn-primary{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-accent-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-60;}
+ .btn-ghost{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60;}
+ .btn-danger{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60;}
+ .input{@apply block min-h-[44px] w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 transition focus:border-accent-700 focus:outline-none focus:ring-2 focus:ring-accent-100 disabled:opacity-60 sm:text-sm; color-scheme:light;}
+ .label{@apply mb-1.5 block text-sm font-medium text-neutral-800;}
+ .field-error{@apply mt-1.5 text-sm text-red-700;}
+ .link{@apply font-medium text-accent-700 underline-offset-2 hover:text-accent-800 hover:underline;}
 }
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  @apply bg-ink-950 text-slate-100 antialiased;
-  font-family: theme(fontFamily.sans);
-  min-height: 100dvh;
-  overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
-  text-rendering: optimizeLegibility;
-}
-
-#root {
-  min-height: 100dvh;
-}
-
-/* iOS safe areas (notch / home indicator) */
-.pt-safe { padding-top: env(safe-area-inset-top); }
-.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-.px-safe {
-  padding-left: max(1rem, env(safe-area-inset-left));
-  padding-right: max(1rem, env(safe-area-inset-right));
-}
-/* room for the mobile bottom tab bar + home indicator */
-.pb-tabbar { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-@media (min-width: 768px) {
-  .pb-tabbar { padding-bottom: 3rem; }
-}
-
-::selection {
-  background: rgba(82, 39, 255, 0.55);
-  color: #fff;
-}
-
-/* Slim themed scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(139, 108, 255, 0.45) transparent;
-}
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb {
-  background: rgba(139, 108, 255, 0.4);
-  border-radius: 999px;
-}
-*::-webkit-scrollbar-track { background: transparent; }
-
-:focus-visible {
-  outline: 2px solid var(--brand-pink);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-@layer components {
-  .glass {
-    @apply rounded-3xl border border-white/10 bg-white/[0.04] shadow-glass backdrop-blur-xl;
-  }
-  .glass-hover {
-    @apply transition duration-200 hover:border-white/20 hover:bg-white/[0.07];
-  }
-  .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
-      bg-gradient-to-r from-brand to-fuchsia-500 px-5 py-2.5 text-sm font-semibold
-      text-white shadow-glow transition hover:brightness-110 active:scale-[0.98]
-      disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
-  }
-  .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
-      border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium
-      text-slate-200 transition hover:bg-white/[0.09] active:scale-[0.98]
-      disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .btn-danger {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl
-      bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition
-      hover:bg-rose-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .input {
-    @apply block min-h-[44px] w-full rounded-2xl border border-white/10 bg-ink-800/80
-      px-4 py-2.5 text-base text-slate-100 placeholder:text-slate-500
-      transition focus:border-brand-light focus:outline-none focus:ring-2
-      focus:ring-brand/40 disabled:opacity-60 sm:text-sm;
-    color-scheme: dark;
-  }
-  .label {
-    @apply mb-1.5 block text-sm font-medium text-slate-300;
-  }
-  .field-error {
-    @apply mt-1.5 text-sm text-rose-300;
-  }
-  .gradient-text {
-    @apply bg-gradient-to-r from-brand-lilac via-brand-pink to-fuchsia-300 bg-clip-text text-transparent;
-  }
-}
-
-/* Skeleton shimmer */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
-}
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
-  animation: shimmer 1.6s infinite;
-}
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
-}
-
-/* Hide number-input spinners for price fields */
-input[type='number']::-webkit-outer-spin-button,
-input[type='number']::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+.skeleton{position:relative;overflow:hidden;background:#e5e5e5}
+.skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:shimmer 1.6s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+input[type='number']::-webkit-outer-spin-button,input[type='number']::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type='number']{-moz-appearance:textfield;appearance:textfield}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -53,7 +53,7 @@ export default function Signup() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-lilac hover:text-brand-pink">
+          <Link to="/login" className="font-semibold text-accent-700 hover:text-accent-700">
             Log in
           </Link>
         </>
@@ -94,7 +94,7 @@ export default function Signup() {
         </div>
         <div>
           <label htmlFor="phone" className="label">
-            Phone number <span className="font-normal text-slate-500">(optional)</span>
+            Phone number <span className="font-normal text-neutral-500">(optional)</span>
           </label>
           <input
             id="phone"
@@ -113,7 +113,7 @@ export default function Signup() {
           {errors.phone ? (
             <p className="field-error">{errors.phone.message}</p>
           ) : (
-            <p className="mt-1.5 text-xs text-slate-500">You can log in with this too.</p>
+            <p className="mt-1.5 text-xs text-neutral-500">You can log in with this too.</p>
           )}
         </div>
         <PasswordField
@@ -139,16 +139,16 @@ export default function Signup() {
           })}
         />
         <div>
-          <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-sm text-slate-400">
+          <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-sm text-neutral-600">
             <input
               id="terms"
               type="checkbox"
-              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#5227ff]"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#0e6b4a]"
               {...register('terms', { required: 'Please accept the Terms and Conditions' })}
             />
             <span>
               I accept the{' '}
-              <Link to="/terms" target="_blank" className="font-medium text-brand-lilac hover:text-brand-pink">
+              <Link to="/terms" target="_blank" className="font-medium text-accent-700 hover:text-accent-700">
                 Terms and Conditions
               </Link>
             </span>

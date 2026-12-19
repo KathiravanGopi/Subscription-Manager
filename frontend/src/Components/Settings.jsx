@@ -25,23 +25,23 @@ import { Avatar, Modal, Spinner } from './ui'
 function SettingRow({ icon: Icon, title, text, action, danger = false }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
         danger
-          ? 'border-rose-400/25 bg-rose-400/[0.06]'
-          : 'border-white/[0.07] bg-white/[0.03]'
+          ? 'border-red-200 bg-red-50'
+          : 'border-neutral-200 bg-neutral-50'
       }`}
     >
       <div className="flex min-w-0 items-center gap-3">
         <span
           className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-            danger ? 'bg-rose-400/10 text-rose-300' : 'bg-brand/15 text-brand-lilac'
+            danger ? 'bg-red-50 text-red-700' : 'bg-accent-50 text-accent-700'
           }`}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className={`font-medium ${danger ? 'text-rose-200' : 'text-white'}`}>{title}</h3>
-          <p className="text-sm text-slate-400">{text}</p>
+          <h3 className={`font-medium ${danger ? 'text-red-700' : 'text-neutral-900'}`}>{title}</h3>
+          <p className="text-sm text-neutral-600">{text}</p>
         </div>
       </div>
       {action}
@@ -152,29 +152,29 @@ export default function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl animate-fade-up">
-      <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Settings</h1>
-      <p className="mt-1 text-sm text-slate-400">Your account, your data, your control.</p>
+    <div className="mx-auto max-w-3xl ">
+      <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">Settings</h1>
+      <p className="mt-1 text-sm text-neutral-600">Your account, your data, your control.</p>
 
-      <section className="glass mt-6 p-5 sm:p-6" aria-labelledby="profile-heading">
-        <h2 id="profile-heading" className="font-semibold text-white">Profile</h2>
+      <section className="card mt-6 p-5 sm:p-6" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" className="font-semibold text-neutral-900">Profile</h2>
         <div className="mt-4 flex items-center gap-4">
           <Avatar name={username} size={56} />
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold text-white">{username}</p>
-            <p className="truncate text-sm text-slate-400">{user?.email || '—'}</p>
+            <p className="truncate text-lg font-semibold text-neutral-900">{username}</p>
+            <p className="truncate text-sm text-neutral-600">{user?.email || '—'}</p>
             {user?.phone && (
-              <p className="truncate text-sm text-slate-400">
+              <p className="truncate text-sm text-neutral-600">
                 {user.phone}
-                <span className="ml-2 text-xs text-slate-500">You can log in with this number</span>
+                <span className="ml-2 text-xs text-neutral-500">You can log in with this number</span>
               </p>
             )}
           </div>
         </div>
       </section>
 
-      <section className="glass mt-4 p-5 sm:p-6" aria-labelledby="account-heading">
-        <h2 id="account-heading" className="font-semibold text-white">Account</h2>
+      <section className="card mt-4 p-5 sm:p-6" aria-labelledby="account-heading">
+        <h2 id="account-heading" className="font-semibold text-neutral-900">Account</h2>
         <div className="mt-4 space-y-3">
           <SettingRow
             icon={KeyIcon}
@@ -210,7 +210,7 @@ export default function Settings() {
             icon={MoonIcon}
             title="Appearance"
             text="Dark theme — easy on the eyes, day or night"
-            action={<span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-medium text-slate-300 ring-1 ring-inset ring-white/15">Dark</span>}
+            action={<span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200">Dark</span>}
           />
           <SettingRow
             icon={TrashIcon}
@@ -233,7 +233,7 @@ export default function Settings() {
       <p className="mt-6 text-center">
         <Link
           to="/terms"
-          className="inline-flex items-center gap-2 text-sm font-medium text-brand-lilac transition hover:text-brand-pink"
+          className="inline-flex items-center gap-2 text-sm font-medium text-accent-700 transition hover:text-accent-700"
         >
           <DocumentTextIcon className="h-5 w-5" aria-hidden="true" />
           Terms and Conditions
@@ -243,7 +243,7 @@ export default function Settings() {
       <Modal open={passwordOpen} onClose={closePassword} title="Change password">
         <form onSubmit={submitPassword} noValidate className="space-y-4">
           {formError && (
-            <p role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {formError}
             </p>
           )}
@@ -287,7 +287,7 @@ export default function Settings() {
       <Modal open={emailOpen} onClose={closeEmail} title="Change email">
         <form onSubmit={submitEmail} noValidate className="space-y-4">
           {formError && (
-            <p role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {formError}
             </p>
           )}
@@ -313,7 +313,7 @@ export default function Settings() {
             value={emailForm.currentPassword}
             onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })}
           />
-          <p className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.08] px-4 py-3 text-sm text-amber-200">
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             After updating, you’ll be signed out and can log in again with your new email
             {user?.phone ? ' (or your phone number)' : ''}.
           </p>
@@ -337,13 +337,13 @@ export default function Settings() {
         }}
         title="Delete your account?"
       >
-        <p className="text-sm leading-relaxed text-slate-300">
+        <p className="text-sm leading-relaxed text-neutral-700">
           This permanently deletes your account and every subscription you track.
           It cannot be undone.
         </p>
         <div className="mt-4">
           <label htmlFor="deleteConfirm" className="label">
-            Type <span className="font-bold text-rose-300">DELETE</span> to confirm
+            Type <span className="font-bold text-red-700">DELETE</span> to confirm
           </label>
           <input
             id="deleteConfirm"

@@ -11,7 +11,7 @@ import {
 import { BrandAvatar, Spinner } from './ui'
 
 const COLOR_SWATCHES = [
-  '#5227ff', '#e50914', '#1db954', '#0ea5e9', '#f59e0b',
+  '#0e6b4a', '#e50914', '#1db954', '#0ea5e9', '#f59e0b',
   '#ec4899', '#10a37f', '#f97316', '#64748b',
 ]
 
@@ -94,14 +94,14 @@ function Toggle({ label, hint, checked, onChange }) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-ink-800/80 px-4 py-3 text-left"
+      className="flex w-full items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-left"
     >
       <span>
-        <span className="block text-sm font-medium text-slate-200">{label}</span>
-        {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+        <span className="block text-sm font-medium text-neutral-800">{label}</span>
+        {hint && <span className="block text-xs text-neutral-500">{hint}</span>}
       </span>
       <span
-        className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-brand' : 'bg-white/15'}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? 'bg-accent-700' : 'bg-neutral-300'}`}
       >
         <span
           className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${checked ? 'left-[1.375rem]' : 'left-0.5'}`}
@@ -190,14 +190,14 @@ export default function SubscriptionForm({
                 type="button"
                 onClick={() => applyPreset(preset)}
                 aria-pressed={form.name === preset.name}
-                className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 transition active:scale-95 ${
+                className={`flex flex-col items-center gap-1.5 rounded-lg border p-2.5 transition active:scale-95 ${
                   form.name === preset.name
-                    ? 'border-brand-light bg-brand/15'
-                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]'
+                    ? 'border-accent-700 bg-accent-50'
+                    : 'border-neutral-200 bg-neutral-50 hover:bg-neutral-100'
                 }`}
               >
                 <BrandAvatar name={preset.name} color={preset.color} size={36} />
-                <span className="w-full truncate text-center text-[11px] leading-tight text-slate-300">
+                <span className="w-full truncate text-center text-[11px] leading-tight text-neutral-700">
                   {preset.name}
                 </span>
               </button>
@@ -222,7 +222,7 @@ export default function SubscriptionForm({
       </div>
 
       {duplicateOf && (
-        <p role="alert" className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+        <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           You already track “{duplicateOf.name}”
           {duplicateOf.category ? ` (${duplicateOf.category})` : ''}. You can still add
           another one — we’ll ask you to confirm.
@@ -368,7 +368,7 @@ export default function SubscriptionForm({
               aria-pressed={form.color === c}
               onClick={() => set('color', form.color === c ? '' : c)}
               className={`h-9 w-9 rounded-full transition active:scale-90 ${
-                form.color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-ink-900' : 'ring-1 ring-white/20'
+                form.color === c ? 'ring-2 ring-neutral-900 ring-offset-2' : 'ring-1 ring-neutral-200'
               }`}
               style={{ background: c }}
             />
@@ -376,9 +376,9 @@ export default function SubscriptionForm({
           <input
             type="color"
             aria-label="Custom colour"
-            value={form.color || '#5227ff'}
+            value={form.color || '#0e6b4a'}
             onChange={(e) => set('color', e.target.value)}
-            className="h-9 w-12 cursor-pointer rounded-xl border border-white/10 bg-transparent"
+            className="h-9 w-12 cursor-pointer rounded-xl border border-neutral-200 bg-transparent"
           />
         </div>
       </Field>

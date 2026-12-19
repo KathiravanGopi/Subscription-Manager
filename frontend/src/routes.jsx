@@ -22,7 +22,7 @@ function PageFallback() {
       <Background />
       <div className="flex flex-col items-center gap-4">
         <Logo size={48} withText={false} to={null} />
-        <Spinner className="h-6 w-6 text-brand-lilac" />
+        <Spinner className="h-6 w-6 text-accent-700" />
       </div>
     </div>
   )

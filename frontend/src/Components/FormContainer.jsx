@@ -60,15 +60,15 @@ export default function FormContainer() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl animate-fade-up">
-      <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-        Add a <span className="gradient-text">subscription</span>
+    <div className="mx-auto max-w-3xl ">
+      <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+        Add a subscription
       </h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-neutral-600">
         Tap a popular service to fill the basics, or add anything custom.
       </p>
 
-      <div className="glass mt-6 p-5 sm:p-7">
+      <div className="card mt-6 p-5 sm:p-7">
         <SubscriptionForm
           initial={emptyForm()}
           submitLabel="Add subscription"

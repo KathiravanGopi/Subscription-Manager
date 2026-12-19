@@ -7,7 +7,6 @@ import {
   ArrowPathIcon,
   BellAlertIcon,
   CalendarDaysIcon,
-  ChartBarIcon,
   MagnifyingGlassIcon,
   PauseCircleIcon,
   PencilSquareIcon,
@@ -29,7 +28,6 @@ import {
 import { selectAuthUser } from '../redux/authSlice'
 import {
   STATUS_META,
-  categoryColor,
   daysUntil,
   downloadCsv,
   effectiveStatus,
@@ -41,7 +39,7 @@ import {
   yearlyEquivalent,
 } from '../lib/subscriptions'
 import SubscriptionForm, { formFromSub } from './SubscriptionForm'
-import { Badge, BrandAvatar, ConfirmDialog, EmptyState, Modal, Skeleton, StatCard } from './ui'
+import { Badge, BrandAvatar, ConfirmDialog, EmptyState, Modal, Skeleton } from './ui'
 
 const SORTS = [
   { value: 'renewal', label: 'Renewal date' },
@@ -56,14 +54,14 @@ function renewalBadge(sub) {
   if (overdueDays > 0) {
     return {
       text: overdueDays === 1 ? 'Overdue by 1 day' : `Overdue by ${overdueDays} days`,
-      classes: 'bg-rose-400/10 text-rose-300 ring-rose-400/40',
+      classes: 'bg-red-50 text-red-700 ring-red-200',
     }
   }
   const days = daysUntil(date)
-  if (days === 0) return { text: 'Renews today', classes: 'bg-rose-400/10 text-rose-300 ring-rose-400/40' }
-  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-400/10 text-amber-300 ring-amber-400/40' }
-  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-400/10 text-amber-300 ring-amber-400/40' }
-  return { text: `Renews in ${days} days`, classes: 'bg-white/[0.06] text-slate-300 ring-white/15' }
+  if (days === 0) return { text: 'Renews today', classes: 'bg-red-50 text-red-700 ring-red-200' }
+  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-50 text-amber-800 ring-amber-200' }
+  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-50 text-amber-800 ring-amber-200' }
+  return { text: `Renews in ${days} days`, classes: 'bg-neutral-100 text-neutral-700 ring-neutral-200' }
 }
 
 function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
@@ -74,25 +72,25 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
   const trialDays = sub.isTrial || status === 'trial' ? daysUntil(sub.trialEndsAt) : null
 
   return (
-    <article className="glass glass-hover flex flex-col p-5 animate-fade-up">
+    <article className="flex flex-col gap-3 px-4 py-4 sm:px-5">
       <div className="flex items-start gap-3">
-        <BrandAvatar sub={sub} size={52} />
+        <BrandAvatar sub={sub} size={40} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-white">{sub.name}</h3>
-          <p className="truncate text-sm text-slate-400">{sub.category}</p>
+          <h3 className="truncate font-semibold text-neutral-900">{sub.name}</h3>
+          <p className="truncate text-sm text-neutral-600">{sub.category}</p>
         </div>
         <Badge classes={meta.classes}>{meta.label}</Badge>
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-3">
-        <p className="text-xl font-bold text-white">
+        <p className="money text-base font-semibold text-neutral-900">
           {formatMoney(sub.price, sub.currency)}
-          <span className="text-sm font-normal text-slate-500">
+          <span className="text-sm font-normal text-neutral-500">
             /{String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}
           </span>
         </p>
         {sub.billingCycle !== 'Monthly' && (
-          <p className="text-right text-xs text-slate-500">
+          <p className="text-right text-xs text-neutral-500">
             ≈ {formatMoney(monthlyEquivalent(sub), sub.currency)}/month
           </p>
         )}
@@ -101,13 +99,13 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
         {renewalDate && (
-          <span className="inline-flex items-center gap-1 text-slate-400">
+          <span className="inline-flex items-center gap-1 text-neutral-600">
             <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden="true" />
             {formatDate(renewalDate)}
           </span>
         )}
         {trialDays !== null && trialDays !== undefined && (
-          <Badge classes="bg-sky-400/10 text-sky-300 ring-sky-400/30">
+          <Badge classes="bg-neutral-100 text-neutral-700 ring-neutral-200">
             {trialDays < 0
               ? 'Trial ended'
               : trialDays === 0
@@ -115,13 +113,13 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
                 : `Trial ends in ${trialDays}d`}
           </Badge>
         )}
-        {sub.paymentMethod && <span className="text-slate-500">{sub.paymentMethod}</span>}
+        {sub.paymentMethod && <span className="text-neutral-500">{sub.paymentMethod}</span>}
       </div>
 
-      {sub.notes && <p className="mt-3 line-clamp-2 text-sm text-slate-500">{sub.notes}</p>}
+      {sub.notes && <p className="mt-3 line-clamp-2 text-sm text-neutral-500">{sub.notes}</p>}
 
-      <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.06] pt-4">
-        <button type="button" onClick={() => onEdit(sub)} className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => onEdit(sub)} className="btn-ghost min-h-[36px] px-3 py-1.5 text-sm">
           <PencilSquareIcon className="h-4 w-4" aria-hidden="true" /> Edit
         </button>
         {status === 'paused' || status === 'cancelled' ? (
@@ -129,7 +127,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
             type="button"
             disabled={busy}
             onClick={() => onStatusChange(sub, 'active')}
-            className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm"
+            className="btn-ghost min-h-[36px] px-3 py-1.5 text-sm"
           >
             <PlayCircleIcon className="h-4 w-4" aria-hidden="true" /> Resume
           </button>
@@ -138,7 +136,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
             type="button"
             disabled={busy}
             onClick={() => onStatusChange(sub, 'paused')}
-            className="btn-ghost min-h-[40px] flex-1 px-3 py-2 text-sm"
+            className="btn-ghost min-h-[36px] px-3 py-1.5 text-sm"
           >
             <PauseCircleIcon className="h-4 w-4" aria-hidden="true" /> Pause
           </button>
@@ -148,7 +146,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
             type="button"
             disabled={busy}
             onClick={() => onStatusChange(sub, 'cancelled')}
-            className="btn-ghost min-h-[40px] px-3 py-2 text-sm"
+            className="btn-ghost min-h-[36px] border-0 px-2.5 py-1.5 text-sm"
             aria-label={`Cancel ${sub.name}`}
             title="Mark as cancelled"
           >
@@ -159,7 +157,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
           type="button"
           disabled={busy}
           onClick={() => onDelete(sub)}
-          className="btn-ghost min-h-[40px] px-3 py-2 text-sm text-rose-300 hover:bg-rose-400/10"
+          className="btn-ghost min-h-[36px] border-0 px-2.5 py-1.5 text-sm text-red-700 hover:bg-red-50"
           aria-label={`Delete ${sub.name}`}
           title="Delete"
         >
@@ -319,13 +317,13 @@ export default function Dashboard() {
   const initialLoading = loading && !loaded
 
   return (
-    <div className="animate-fade-up">
+    <div className="">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {greeting}, <span className="gradient-text">{firstName}</span>
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
+            {greeting}, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-neutral-600">
             {subs.length === 0
               ? 'Add your first subscription to see your spending at a glance.'
               : `You are tracking ${subs.length} subscription${subs.length === 1 ? '' : 's'}.`}
@@ -348,10 +346,10 @@ export default function Dashboard() {
       {initialLoading ? (
         <div className="mt-8 space-y-4" role="status" aria-label="Loading subscriptions">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-52" />)}
+            {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-24" />)}
           </div>
         </div>
       ) : error && !loaded ? (
@@ -382,47 +380,25 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <section className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Spending summary">
-            <StatCard
-              icon={ChartBarIcon}
-              label="Monthly spend"
-              value={formatMoney(Math.round(stats.monthly), stats.currency)}
-              sub="Across active plans"
-            />
-            <StatCard
-              icon={CalendarDaysIcon}
-              label="Yearly spend"
-              value={formatMoney(Math.round(stats.yearly), stats.currency)}
-              sub="If nothing changes"
-              accent="text-fuchsia-300 bg-fuchsia-400/10"
-            />
-            <StatCard
-              icon={Squares2X2Icon}
-              label="Active"
-              value={stats.activeCount}
-              sub={`${subs.length} tracked in total`}
-              accent="text-emerald-300 bg-emerald-400/10"
-            />
-            <StatCard
-              icon={BellAlertIcon}
-              label="Due in 7 days"
-              value={stats.dueSoon.length}
-              sub={
-                stats.dueSoon.length
-                  ? stats.dueSoon.map((s) => s.name).slice(0, 2).join(', ') +
-                    (stats.dueSoon.length > 2 ? ` +${stats.dueSoon.length - 2} more` : '')
-                  : 'Nothing due soon'
-              }
-              accent="text-amber-300 bg-amber-400/10"
-            />
+          <section className="card mt-8" aria-label="Spending summary">
+            <div className="px-5 py-5 sm:px-6">
+              <p className="text-sm text-neutral-600">Monthly spend</p>
+              <p className="money mt-1 text-4xl font-semibold tracking-tight text-neutral-900">{formatMoney(Math.round(stats.monthly), stats.currency)}</p>
+              <p className="money mt-1 text-sm text-neutral-500">{formatMoney(Math.round(stats.yearly), stats.currency)} a year if nothing changes</p>
+            </div>
+            <dl className="grid grid-cols-3 divide-x divide-neutral-200 border-t border-neutral-200">
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Active</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.activeCount}</dd></div>
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Tracked</dt><dd className="money mt-0.5 text-lg font-semibold">{subs.length}</dd></div>
+              <div className="px-5 py-4"><dt className="text-sm text-neutral-600">Due in 7 days</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.dueSoon.length}</dd></div>
+            </dl>
           </section>
 
           {upcoming.length > 0 && (
             <section className="mt-8" aria-labelledby="upcoming-heading">
-              <h2 id="upcoming-heading" className="text-lg font-semibold text-white">
+              <h2 id="upcoming-heading" className="text-base font-semibold text-neutral-900">
                 Upcoming renewals
               </h2>
-              <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
+              <div className="card mt-3 divide-y divide-neutral-100">
                 {upcoming.map(({ sub, date, overdueDays }) => {
                   const badge = renewalBadge(sub)
                   return (
@@ -430,17 +406,17 @@ export default function Dashboard() {
                       key={sub.id}
                       type="button"
                       onClick={() => setEditing(sub)}
-                      className={`glass glass-hover w-56 shrink-0 p-4 text-left ${overdueDays > 0 ? 'border-rose-400/40' : ''}`}
+                      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-neutral-50 sm:px-5"
                     >
                       <div className="flex items-center gap-3">
-                        <BrandAvatar sub={sub} size={40} />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-white">{sub.name}</p>
-                          <p className="text-xs text-slate-400">{formatDate(date)}</p>
+                        <BrandAvatar sub={sub} size={38} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-neutral-900">{sub.name}</p>
+                          <p className="text-xs text-neutral-600">{formatDate(date)}</p>
                         </div>
                       </div>
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <p className="font-bold text-white">{formatMoney(sub.price, sub.currency)}</p>
+                      <div className="ml-auto flex shrink-0 items-center gap-3">
+                        <p className="money text-sm font-semibold text-neutral-900">{formatMoney(sub.price, sub.currency)}</p>
                         {badge && <Badge classes={badge.classes}>{badge.text}</Badge>}
                       </div>
                     </button>
@@ -451,29 +427,29 @@ export default function Dashboard() {
           )}
 
           {categoryBreakdown.length > 0 && (
-            <section className="glass mt-6 p-5 sm:p-6" aria-labelledby="breakdown-heading">
-              <h2 id="breakdown-heading" className="font-semibold text-white">
-                Where the money goes
-                <span className="ml-2 text-sm font-normal text-slate-500">per month</span>
+            <section className="card mt-6 p-5 sm:p-6" aria-labelledby="breakdown-heading">
+              <h2 id="breakdown-heading" className="font-semibold text-neutral-900">
+                Spending by category
+                <span className="ml-2 text-sm font-normal text-neutral-500">per month</span>
               </h2>
               <div className="mt-4 space-y-3.5">
                 {categoryBreakdown.map(({ name, amount }) => (
                   <div key={name}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="truncate text-slate-300">{name}</span>
-                      <span className="font-medium text-white">
+                      <span className="truncate text-neutral-700">{name}</span>
+                      <span className="font-medium text-neutral-900">
                         {formatMoney(Math.round(amount), stats.currency)}
-                        <span className="ml-1.5 text-xs text-slate-500">
+                        <span className="ml-1.5 text-xs text-neutral-500">
                           {stats.monthly ? Math.round((amount / stats.monthly) * 100) : 0}%
                         </span>
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100">
                       <div
                         className="h-full rounded-full transition-all"
                         style={{
                           width: `${stats.monthly ? Math.max(3, (amount / stats.monthly) * 100) : 0}%`,
-                          background: categoryColor(name),
+                          background: '#0e6b4a',
                         }}
                       />
                     </div>
@@ -484,9 +460,9 @@ export default function Dashboard() {
           )}
 
           <section className="mt-10" aria-labelledby="all-heading">
-            <h2 id="all-heading" className="text-lg font-semibold text-white">
+            <h2 id="all-heading" className="text-base font-semibold text-neutral-900">
               All subscriptions
-              <span className="ml-2 text-sm font-normal text-slate-500">
+              <span className="ml-2 text-sm font-normal text-neutral-500">
                 Showing {visible.length} of {subs.length}
               </span>
             </h2>
@@ -494,7 +470,7 @@ export default function Dashboard() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
               <div className="relative">
                 <MagnifyingGlassIcon
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500"
                   aria-hidden="true"
                 />
                 <input
@@ -559,7 +535,7 @@ export default function Dashboard() {
                 />
               </div>
             ) : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="card mt-6 divide-y divide-neutral-100">
                 {visible.map((sub) => (
                   <SubscriptionCard
                     key={sub.id}
