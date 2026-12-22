@@ -18,7 +18,7 @@ const NotFound = lazy(() => import('./Components/NotFound'))
 
 function PageFallback() {
   return (
-    <div className="relative grid min-h-dvh place-items-center" role="status" aria-label="Loading">
+    <div className="relative grid min-h-svh place-items-center" role="status" aria-label="Loading">
       <Background />
       <div className="flex flex-col items-center gap-4">
         <Logo size={48} withText={false} to={null} />

@@ -72,7 +72,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
   const trialDays = sub.isTrial || status === 'trial' ? daysUntil(sub.trialEndsAt) : null
 
   return (
-    <article className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+    <article className="flex flex-col gap-3 px-4 py-4 transition hover:bg-accent-50/50 dark:hover:bg-neutral-800/40 sm:px-5">
       <div className="flex items-start gap-3">
         <BrandAvatar sub={sub} size={40} />
         <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-3">
-        <p className="money text-base font-semibold text-neutral-900 dark:text-neutral-50">
+        <p className="money text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
           {formatMoney(sub.price, sub.currency)}
           <span className="text-sm font-normal text-neutral-500 dark:text-neutral-400">
             /{String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}
@@ -320,7 +320,7 @@ export default function Dashboard() {
     <div className="">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
             {greeting}, {firstName}
           </h1>
           <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
@@ -380,22 +380,30 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <section className="card mt-8" aria-label="Spending summary">
-            <div className="px-5 py-5 sm:px-6">
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">Monthly spend</p>
-              <p className="money mt-1 text-4xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">{formatMoney(Math.round(stats.monthly), stats.currency)}</p>
-              <p className="money mt-1 text-sm text-neutral-500 dark:text-neutral-400">{formatMoney(Math.round(stats.yearly), stats.currency)} a year if nothing changes</p>
+          <section className="statement rise mt-8 px-6 py-6 sm:px-7" aria-label="Spending summary">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm text-emerald-100/80">Monthly spend</p>
+                <p className="display-num mt-1 text-5xl font-semibold leading-none sm:text-6xl">{formatMoney(Math.round(stats.monthly), stats.currency)}</p>
+                <p className="money mt-2.5 text-sm text-emerald-100/80">{formatMoney(Math.round(stats.yearly), stats.currency)} a year if nothing changes</p>
+              </div>
+              {stats.dueSoon.length > 0 && (
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium">
+                  <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
+                  {stats.dueSoon.length} renewal{stats.dueSoon.length === 1 ? '' : 's'} due in 7 days
+                </p>
+              )}
             </div>
-            <dl className="grid grid-cols-3 divide-x divide-neutral-200 dark:divide-neutral-800 border-t border-neutral-200 dark:border-neutral-800">
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Active</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.activeCount}</dd></div>
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Tracked</dt><dd className="money mt-0.5 text-lg font-semibold">{subs.length}</dd></div>
-              <div className="px-5 py-4"><dt className="text-sm text-neutral-600 dark:text-neutral-400">Due in 7 days</dt><dd className="money mt-0.5 text-lg font-semibold">{stats.dueSoon.length}</dd></div>
+            <dl className="mt-6 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-5">
+              <div><dt className="text-xs text-emerald-100/70">Active</dt><dd className="money mt-0.5 text-xl font-semibold">{stats.activeCount}</dd></div>
+              <div className="pl-5"><dt className="text-xs text-emerald-100/70">Tracked</dt><dd className="money mt-0.5 text-xl font-semibold">{subs.length}</dd></div>
+              <div className="pl-5"><dt className="text-xs text-emerald-100/70">Due in 7 days</dt><dd className="money mt-0.5 text-xl font-semibold">{stats.dueSoon.length}</dd></div>
             </dl>
           </section>
 
           {upcoming.length > 0 && (
             <section className="mt-8" aria-labelledby="upcoming-heading">
-              <h2 id="upcoming-heading" className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+              <h2 id="upcoming-heading" className="font-display text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
                 Upcoming renewals
               </h2>
               <div className="card mt-3 divide-y divide-neutral-100 dark:divide-neutral-800">
@@ -427,12 +435,12 @@ export default function Dashboard() {
           )}
 
           {categoryBreakdown.length > 0 && (
-            <section className="card mt-6 p-5 sm:p-6" aria-labelledby="breakdown-heading">
-              <h2 id="breakdown-heading" className="font-semibold text-neutral-900 dark:text-neutral-50">
+            <section className="mt-10" aria-labelledby="breakdown-heading">
+              <h2 id="breakdown-heading" className="font-display text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
                 Spending by category
                 <span className="ml-2 text-sm font-normal text-neutral-500 dark:text-neutral-400">per month</span>
               </h2>
-              <div className="mt-4 space-y-3.5">
+              <div className="card mt-3 space-y-4 px-5 py-5 sm:px-6">
                 {categoryBreakdown.map(({ name, amount }) => (
                   <div key={name}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -459,7 +467,7 @@ export default function Dashboard() {
           )}
 
           <section className="mt-10" aria-labelledby="all-heading">
-            <h2 id="all-heading" className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+            <h2 id="all-heading" className="font-display text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
               All subscriptions
               <span className="ml-2 text-sm font-normal text-neutral-500 dark:text-neutral-400">
                 Showing {visible.length} of {subs.length}

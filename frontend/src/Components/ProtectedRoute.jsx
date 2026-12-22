@@ -15,7 +15,7 @@ export default function ProtectedRoute() {
 
   if (isChecking) {
     return (
-      <div className="relative grid min-h-dvh place-items-center">
+      <div className="relative grid min-h-svh place-items-center">
         <Background />
         <div className="flex flex-col items-center gap-4" role="status" aria-label="Loading">
           <Logo size={48} withText={false} to={null} />

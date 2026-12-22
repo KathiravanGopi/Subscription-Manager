@@ -1,44 +1,81 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root { color-scheme: light; --accent:#0e6b4a; }
-.dark { color-scheme: dark; --accent:#4da37f; }
-body { @apply bg-neutral-50 text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-50; font-family:theme(fontFamily.sans); min-height:100dvh; overflow-x:hidden; -webkit-tap-highlight-color:transparent; text-rendering:optimizeLegibility; }
-#root{min-height:100dvh}
-.pt-safe{padding-top:env(safe-area-inset-top)} .pb-safe{padding-bottom:env(safe-area-inset-bottom)}
-.px-safe{padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
-.pb-tabbar{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-@media(min-width:768px){.pb-tabbar{padding-bottom:3rem}}
-::selection{background:#d7ebe0;color:#0a573c}
-.dark ::selection{background:#0a573c;color:#ecf6f1}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.money{font-variant-numeric:tabular-nums}
-@layer components{
- .card{@apply rounded-xl border border-neutral-200 bg-white shadow-card dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-card-dark;}
- .btn-primary{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-accent-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-accent-600 dark:hover:bg-accent-500;}
- .btn-ghost{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800;}
- .btn-danger{@apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-red-700 dark:hover:bg-red-600;}
- .input{@apply block min-h-[44px] w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 transition focus:border-accent-700 focus:outline-none focus:ring-2 focus:ring-accent-100 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder:text-neutral-500 dark:focus:border-accent-500 dark:focus:ring-accent-800 sm:text-sm;}
- .label{@apply mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200;}
- .field-error{@apply mt-1.5 text-sm text-red-700 dark:text-red-400;}
- .link{@apply font-medium text-accent-700 underline-offset-2 hover:text-accent-800 hover:underline dark:text-accent-300 dark:hover:text-accent-200;}
+
+/* Subscription Manager — "statement ledger" identity.
+   Paper-white surfaces, green-tinted neutrals, one deep-green accent.
+   The memorable element is the statement panel: the monthly total set
+   large like a bank balance. Everything else stays quiet ruled rows. */
+:root {
+  color-scheme: light;
+  --accent: #0e6b4a;
+  --paper: #f4f6f4;
+  --ink: #16211b;
+  --hairline: #dfe7e0;
+  --panel: #0b3d2c;
 }
-.skeleton{position:relative;overflow:hidden;background:#e5e5e5}
-.dark .skeleton{background:#262626}
-.skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:shimmer 1.6s infinite}
-.dark .skeleton::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
-@keyframes shimmer{100%{transform:translateX(100%)}}
-/* Toasts: bottom-right on desktop; bottom-centre above the tab bar on mobile.
-   Never overlaps the header/nav. Plain dark style in both themes. */
-.Toastify__toast-container{width:min(22rem,calc(100vw - 2rem));padding:0}
-.Toastify__toast-container--bottom-right{right:1rem;bottom:1rem}
-.Toastify__toast{background:#171717;color:#fafafa;border:1px solid #262626;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-family:theme(fontFamily.sans);font-size:.875rem;min-height:48px;margin-bottom:.5rem}
-.dark .Toastify__toast{background:#262626;border-color:#404040}
-.Toastify__close-button{color:#fafafa;opacity:.7;align-self:center}
-.Toastify__close-button:hover{opacity:1}
-@media(max-width:767px){
- .Toastify__toast-container--bottom-right{left:50%;right:auto;transform:translateX(-50%);bottom:calc(4.75rem + env(safe-area-inset-bottom))}
+.dark {
+  color-scheme: dark;
+  --accent: #4da37f;
+  --paper: #0c100e;
+  --ink: #eef3ef;
+  --hairline: #232b26;
+  --panel: #0b3d2c;
 }
-input[type='number']::-webkit-outer-spin-button,input[type='number']::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-input[type='number']{-moz-appearance:textfield;appearance:textfield}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body {
+  @apply antialiased;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: theme(fontFamily.sans);
+  min-height: 100svh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+#root { min-height: 100svh; }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.px-safe { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.pb-tabbar { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .pb-tabbar { padding-bottom: 3rem; } }
+::selection { background: #cfe5d8; color: #0a573c; }
+.dark ::selection { background: #0a573c; color: #ecf6f1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.money { font-variant-numeric: tabular-nums; }
+.display-num { font-family: theme(fontFamily.display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+@layer components {
+  .card { @apply rounded-[14px] border bg-white shadow-card dark:bg-[#131916] dark:shadow-card-dark; border-color: var(--hairline); }
+  .statement { @apply rounded-[18px] text-white shadow-pop; background: var(--panel); }
+  .btn-primary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-accent-600 dark:hover:bg-accent-500; }
+  .btn-ghost { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-accent-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#131916] dark:text-neutral-100 dark:hover:bg-neutral-800; border-color: var(--hairline); }
+  .btn-danger { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60; }
+  .input { @apply block min-h-[46px] w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 transition focus:border-accent-700 focus:outline-none focus:ring-[3px] focus:ring-accent-100 disabled:opacity-60 dark:bg-[#131916] dark:text-neutral-50 dark:placeholder:text-neutral-500 dark:focus:border-accent-500 dark:focus:ring-accent-800/50 sm:text-sm; border-color: #ccd6ce; }
+  .dark .input { border-color: #2b352e; }
+  .label { @apply mb-1.5 block text-sm font-medium text-neutral-800 dark:text-neutral-200; }
+  .field-error { @apply mt-1.5 text-sm text-red-700 dark:text-red-400; }
+  .link { @apply font-medium text-accent-700 underline-offset-2 hover:text-accent-800 hover:underline dark:text-accent-300; }
+  .rule { border-color: var(--hairline); }
+}
+
+.skeleton { position: relative; overflow: hidden; background: #e3eae4; }
+.dark .skeleton { background: #1e2621; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: shimmer 1.6s infinite; }
+.dark .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s cubic-bezier(.22,.8,.32,1) both; }
+
+/* Toasts: bottom-right desktop; bottom-centre above tab bar mobile. */
+.Toastify__toast-container { width: min(22rem, calc(100vw - 2rem)); padding: 0; }
+.Toastify__toast-container--bottom-right { right: 1rem; bottom: 1rem; }
+.Toastify__toast { background: #10231a; color: #f2f7f3; border: 1px solid #1d3a2b; border-radius: 12px; box-shadow: 0 12px 32px rgba(11,61,44,.25); font-family: theme(fontFamily.sans); font-size: .875rem; min-height: 48px; margin-bottom: .5rem; }
+.Toastify__close-button { color: #f2f7f3; opacity: .7; align-self: center; }
+@media (max-width: 767px) {
+  .Toastify__toast-container--bottom-right { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+}
+input[type='number']::-webkit-outer-spin-button, input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

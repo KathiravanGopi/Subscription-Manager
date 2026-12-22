@@ -40,12 +40,12 @@ export default function Navbar() {
   }
 
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative min-h-svh">
       <Background />
 
       {/* Top bar */}
       <header
-        className="sticky top-0 z-40 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+        className="sticky top-0 z-40 border-b rule bg-white/90 backdrop-blur dark:bg-[#0c100e]/90"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
@@ -58,7 +58,7 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   `inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition lg:px-4 ${
                     isActive
-                      ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50'
+                      ? 'bg-accent-50 text-accent-800 dark:bg-accent-800/40 dark:text-accent-100'
                       : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
                   }`
                 }
@@ -105,7 +105,7 @@ export default function Navbar() {
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t rule bg-white dark:bg-[#0c100e] pb-safe md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-4">
           {TABS.map(({ to, label, icon: Icon, activeIcon: ActiveIcon }) => (
