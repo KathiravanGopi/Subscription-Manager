@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
 const STATUSES = ['active', 'paused', 'cancelled', 'trial'];
-const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Custom'];
+const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Custom', 'One-time'];
 
 const SubscriptionSchema = new Schema(
   {

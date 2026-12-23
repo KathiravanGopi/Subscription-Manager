@@ -39,6 +39,7 @@ import {
   yearlyEquivalent,
 } from '../lib/subscriptions'
 import SubscriptionForm, { formFromSub } from './SubscriptionForm'
+import QuickAddChat from './QuickAddChat'
 import { Badge, BrandAvatar, ConfirmDialog, EmptyState, Modal, Skeleton } from './ui'
 
 const SORTS = [
@@ -49,6 +50,7 @@ const SORTS = [
 ]
 
 function renewalBadge(sub) {
+  const verb = sub.billingCycle === 'One-time' ? 'Due' : 'Renews'
   const { date, overdueDays } = nextRenewal(sub)
   if (!date) return null
   if (overdueDays > 0) {
@@ -58,10 +60,10 @@ function renewalBadge(sub) {
     }
   }
   const days = daysUntil(date)
-  if (days === 0) return { text: 'Renews today', classes: 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 ring-red-200 dark:ring-red-900' }
-  if (days === 1) return { text: 'Renews tomorrow', classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
-  if (days <= 7) return { text: `Renews in ${days} days`, classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
-  return { text: `Renews in ${days} days`, classes: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 ring-neutral-200 dark:ring-neutral-700' }
+  if (days === 0) return { text: `${verb} today`, classes: 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 ring-red-200 dark:ring-red-900' }
+  if (days === 1) return { text: `${verb} tomorrow`, classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
+  if (days <= 7) return { text: `${verb} in ${days} days`, classes: 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 ring-amber-200 dark:ring-amber-900' }
+  return { text: `${verb} in ${days} days`, classes: 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 ring-neutral-200 dark:ring-neutral-700' }
 }
 
 function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
@@ -86,10 +88,10 @@ function SubscriptionCard({ sub, onEdit, onDelete, onStatusChange, busy }) {
         <p className="money text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
           {formatMoney(sub.price, sub.currency)}
           <span className="text-sm font-normal text-neutral-500 dark:text-neutral-400">
-            /{String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}
+            {sub.billingCycle === 'One-time' ? ' one-time' : `/${String(sub.billingCycle || 'Monthly').toLowerCase().replace('ly', '')}`}
           </span>
         </p>
-        {sub.billingCycle !== 'Monthly' && (
+        {sub.billingCycle !== 'Monthly' && sub.billingCycle !== 'One-time' && (
           <p className="text-right text-xs text-neutral-500 dark:text-neutral-400">
             ≈ {formatMoney(monthlyEquivalent(sub), sub.currency)}/month
           </p>
@@ -229,6 +231,7 @@ export default function Dashboard() {
   const categoryBreakdown = useMemo(() => {
     const totals = {}
     subs.filter(isCountedInSpend).forEach((s) => {
+      if (s.billingCycle === 'One-time') return
       if ((s.currency || 'INR') !== stats.currency) return
       totals[s.category || 'Other'] =
         (totals[s.category || 'Other'] || 0) + monthlyEquivalent(s)
@@ -342,6 +345,8 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      <QuickAddChat />
 
       {initialLoading ? (
         <div className="mt-8 space-y-4" role="status" aria-label="Loading subscriptions">

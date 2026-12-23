@@ -11,6 +11,7 @@ const {
   daysUntil,
 } = require('../utils/subscriptionMath');
 const { sendReminderEmail, isEmailConfigured } = require('../utils/emailService');
+const { parseChatText, parseWithGroq } = require('../utils/chatParse');
 
 const STATUSES = ['active', 'paused', 'cancelled', 'trial'];
 const ACTIVE_STATUSES = ['active', 'trial'];
@@ -67,7 +68,7 @@ function parseInput(body, { partial = false } = {}) {
 
   if (has('billingCycle')) {
     const cycle = normalizeCycle(input.billingCycle);
-    if (!cycle) errors.push('Billing cycle must be Weekly, Monthly, Quarterly, Yearly or Custom');
+    if (!cycle) errors.push('Billing cycle must be Weekly, Monthly, Quarterly, Yearly, Custom or One-time');
     else data.billingCycle = cycle;
   }
 
@@ -208,7 +209,7 @@ async function advancePastRenewals(docs) {
   const writes = [];
   for (const doc of docs) {
     const status = deriveStatus(doc);
-    if (!ACTIVE_STATUSES.includes(status) || doc.autoRenew === false) continue;
+    if (!ACTIVE_STATUSES.includes(status) || doc.autoRenew === false || doc.billingCycle === 'One-time') continue;
     if (!doc.nextBillingDate || daysUntil(doc.nextBillingDate) >= 0) continue;
     const advanced = advancePastDate(doc.nextBillingDate, doc.billingCycle, new Date(), doc.cycleDays);
     if (advanced && advanced.getTime() !== new Date(doc.nextBillingDate).getTime()) {
@@ -285,14 +286,16 @@ exports.create = async (req, res) => {
 
     const startDate = data.startDate || new Date();
     let { nextBillingDate } = data;
-    if (!nextBillingDate) {
+    if (!nextBillingDate && billingCycle !== 'One-time') {
       nextBillingDate = nextRenewal(startDate, billingCycle, data.cycleDays);
     }
+    if (billingCycle === 'One-time' && data.autoRenew === undefined) data.autoRenew = false;
     const status = data.status || 'active';
     if (
       nextBillingDate &&
       ACTIVE_STATUSES.includes(status) &&
       data.autoRenew !== false &&
+      billingCycle !== 'One-time' &&
       daysUntil(nextBillingDate) < 0
     ) {
       nextBillingDate = advancePastDate(nextBillingDate, billingCycle, new Date(), data.cycleDays);
@@ -346,6 +349,7 @@ exports.update = async (req, res) => {
       doc.nextBillingDate &&
       ACTIVE_STATUSES.includes(status) &&
       doc.autoRenew !== false &&
+      mergedCycle !== 'One-time' &&
       daysUntil(doc.nextBillingDate) < 0
     ) {
       doc.nextBillingDate = advancePastDate(
@@ -553,4 +557,24 @@ exports.runReminders = async (req, res) => {
     console.error('Run reminders error:', e);
     return res.status(500).json({ message: 'Failed to run reminders' });
   }
+};
+
+/**
+ * POST /subscriptions/parse-chat { text }
+ * Parses natural language into a DRAFT only — never saves. The client
+ * shows a confirm card and creates via POST /subscriptions on confirm.
+ * Rule-based always; Groq only if GROQ_API_KEY is set, with fallback.
+ */
+exports.parseChat = async (req, res) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text || text.length > 500) {
+    return res.status(400).json({ message: 'Tell me what to add, e.g. "Netflix 649 monthly".' });
+  }
+  const rules = parseChatText(text);
+  // Only spend a Groq call when rules are unsure (missing amount/date).
+  if (rules.missing.length && process.env.GROQ_API_KEY) {
+    const ai = await parseWithGroq(text);
+    if (ai) return res.json({ draft: ai });
+  }
+  return res.json({ draft: rules });
 };

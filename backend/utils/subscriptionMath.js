@@ -9,10 +9,11 @@
  * due "today" is never treated as past just because of the time of day.
  */
 
-const CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Custom'];
+const CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'Custom', 'One-time'];
 
 function normalizeCycle(cycle) {
   if (typeof cycle !== 'string') return null;
+  if (/^one[- ]?time$/i.test(cycle.trim())) return 'One-time';
   const found = CYCLES.find((c) => c.toLowerCase() === cycle.trim().toLowerCase());
   return found || null;
 }
@@ -63,6 +64,8 @@ function nextRenewal(date, cycle, cycleDaysOrOptions) {
       return addMonthsUTC(start, 3);
     case 'Yearly':
       return addMonthsUTC(start, 12);
+    case 'One-time':
+      return null; // bills do not renew
     case 'Custom': {
       const days = Number(resolveCycleDays(cycleDaysOrOptions));
       if (!Number.isFinite(days) || days <= 0) return null;
@@ -132,6 +135,8 @@ function monthlyEquivalent(price, cycle, cycleDaysOrOptions) {
       return amount / 3;
     case 'Yearly':
       return amount / 12;
+    case 'One-time':
+      return 0; // one-off bill: not part of recurring monthly spend
     case 'Custom': {
       const days = Number(resolveCycleDays(cycleDaysOrOptions));
       if (!Number.isFinite(days) || days <= 0) return 0;

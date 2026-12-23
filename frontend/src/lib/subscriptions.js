@@ -28,7 +28,7 @@ export const categoryColor = (category) =>
   CATEGORIES.find((c) => c.value === category)?.color || '#737373'
 
 export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
-export const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly']
+export const BILLING_CYCLES = ['Weekly', 'Monthly', 'Quarterly', 'Yearly', 'One-time']
 export const STATUSES = ['active', 'trial', 'paused', 'cancelled']
 
 export const STATUS_META = {
@@ -52,6 +52,7 @@ export const isCountedInSpend = (sub) =>
 const CYCLE_MONTHS = { Weekly: 7 / 30.4375, Monthly: 1, Quarterly: 3, Yearly: 12 }
 
 export function monthlyEquivalent(sub) {
+  if (sub?.billingCycle === 'One-time') return 0 // one-off bill, not recurring spend
   const price = Number(sub?.price) || 0
   const months = CYCLE_MONTHS[sub?.billingCycle] ?? 1
   return price / months
@@ -108,7 +109,7 @@ export function nextRenewal(sub, from = new Date()) {
   if (Number.isNaN(stored.getTime())) return { date: null, overdueDays: 0 }
   const diff = daysUntil(stored, from)
   if (diff >= 0) return { date: stored, overdueDays: 0 }
-  if (sub.autoRenew === false || !isCountedInSpend(sub)) {
+  if (sub.billingCycle === 'One-time' || sub.autoRenew === false || !isCountedInSpend(sub)) {
     return { date: stored, overdueDays: -diff }
   }
   let rolled = stored
