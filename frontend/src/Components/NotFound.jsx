@@ -4,7 +4,7 @@ import { Background, Logo } from './ui'
 
 export default function NotFound() {
   return (
-    <div className="relative grid min-h-dvh place-items-center px-4 py-12">
+    <div className="relative grid min-h-svh place-items-center px-4 py-12">
       <Background />
       <div className="card w-full max-w-md p-8 text-center ">
         <div className="flex justify-center">

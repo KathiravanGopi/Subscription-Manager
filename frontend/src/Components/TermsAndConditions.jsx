@@ -7,7 +7,7 @@ import { DocumentTextIcon, ShieldCheckIcon, UserGroupIcon, CreditCardIcon, BellA
 const TermsAndConditions = () => {
     const isAuthenticated = useSelector(selectIsAuthenticated)
     return (
-        <section className="relative min-h-dvh">
+        <section className="relative min-h-svh">
             <Background />
             <div className="relative mx-auto max-w-4xl px-4 py-10 pt-safe pb-safe sm:px-6 sm:py-14">
                 {/* Header */}
